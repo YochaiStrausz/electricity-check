@@ -90,7 +90,7 @@ BOLT_SVG = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 11-13h-6z"/></sv
 
 st.set_page_config(page_title="מחשבון חיסכון בחשמל", page_icon="⚡", layout="wide")
 
-# --- אתחול State (לפני טעינת העיצוב כדי שה-Dark Mode ייכנס לתוקף מיד) ---
+# --- אתחול State ---
 if "page" not in st.session_state:
     st.session_state.page = "home"
 if "guide_step" not in st.session_state:
@@ -136,7 +136,6 @@ if IS_DARK:
         "renters_border": "#115e59",
         "dropzone_border": "#38bdf8",
         "savings_green": "#34d399",
-        "hm_in_border": "#38bdf8",
         "hm_scale_grad": "linear-gradient(270deg, #1e293b 0%, #1d4ed8 28%, #14b8a6 55%, #facc15 80%, #f5b800 100%)",
         "fun_box_bg": "linear-gradient(135deg, #172554 0%, #0c4a6e 100%)",
         "fun_box_border": "1px solid #38bdf8",
@@ -191,7 +190,6 @@ else:
         "renters_border": "#99f6e4",
         "dropzone_border": "#60a5fa",
         "savings_green": "#059669",
-        "hm_in_border": "#1e3a8a",
         "hm_scale_grad": "linear-gradient(270deg, #ebf5ff 0%, #93c5fd 28%, #5eead4 55%, #fde047 80%, #f5b800 100%)",
         "fun_box_bg": "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
         "fun_box_border": "none",
@@ -220,7 +218,7 @@ else:
         "dialog_bg": "#ffffff",
     }
 
-# --- עיצוב מלא עם תמיכה ב-Light/Dark Mode ו-RTL ---
+# --- עיצוב מלא (דסקטופ + התאמה נקייה למובייל) ---
 st.markdown(
     clean_html(
         f"""
@@ -300,6 +298,7 @@ st.markdown(
             align-items: center;
             justify-content: center;
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+            flex-shrink: 0;
         }}
         .brand-icon svg {{
             width: 18px;
@@ -318,6 +317,8 @@ st.markdown(
             font-weight: 700 !important;
             padding: 0.48rem 1.1rem !important;
             transition: all 0.18s ease !important;
+            height: auto !important;
+            line-height: 1.35 !important;
         }}
         .stButton > button[kind="primary"],
         .stButton > button[data-testid="stBaseButton-primary"] {{
@@ -426,7 +427,7 @@ st.markdown(
             text-align: center !important;
         }}
 
-        /* --- כרטיסיות סיפתח --- */
+        /* --- כרטיסיות סיפתח (דסקטופ פתוח, מובייל אקורדיון סגור) --- */
         .intro-grid {{
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -462,6 +463,57 @@ st.markdown(
             font-size: 0.9rem;
             color: {THEME["text_body"]};
             line-height: 1.58;
+            margin: 0;
+        }}
+        .intro-mobile {{
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin: 0 auto 14px auto;
+            direction: rtl;
+        }}
+        .intro-acc {{
+            background: {THEME["surface_alpha"]};
+            border: 1px solid {THEME["border"]};
+            border-right: 4px solid #0284c7;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px -8px rgba(2, 132, 199, 0.18);
+            text-align: right;
+            direction: rtl;
+        }}
+        .intro-acc.renters {{
+            border-right-color: #0d9488;
+            background: {THEME["renters_bg"]};
+            border-color: {THEME["renters_border"]};
+        }}
+        .intro-acc summary {{
+            list-style: none;
+            cursor: pointer;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: {THEME["text"]};
+            user-select: none;
+        }}
+        .intro-acc summary::-webkit-details-marker {{ display: none; }}
+        .intro-acc summary::after {{
+            content: "▾";
+            font-size: 0.95rem;
+            color: {THEME["text_muted"]};
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }}
+        .intro-acc[open] summary::after {{ transform: rotate(180deg); }}
+        .intro-acc-body {{
+            padding: 0 14px 12px 14px;
+            font-size: 0.86rem;
+            color: {THEME["text_body"]};
+            line-height: 1.55;
             margin: 0;
         }}
 
@@ -669,7 +721,7 @@ st.markdown(
         }}
         .r-extra {{ margin-top: 6px; }}
 
-        /* --- מפת חום שבועית --- */
+        /* --- מפת חום שבועית (נקייה, ללא סימון) --- */
         .panel {{
             background: {THEME["surface"]};
             border: 1.5px solid {THEME["border"]};
@@ -687,8 +739,17 @@ st.markdown(
         .panel .sub {{
             color: {THEME["text_body"]};
             font-size: 0.92rem;
-            margin: 0 0 18px 0;
+            margin: 0 0 16px 0;
         }}
+        .mobile-scroll-hint {{
+            display: none;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: {THEME["text_muted"]};
+            margin: 0 0 8px 0;
+            text-align: right;
+        }}
+        .hm-scroll {{ width: 100%; }}
         .hm {{ direction: ltr; display: flex; flex-direction: column; gap: 4px; }}
         .hm-row {{ display: flex; gap: 4px; align-items: center; }}
         .hm-c {{
@@ -699,7 +760,6 @@ st.markdown(
             transition: transform 0.12s ease;
         }}
         .hm-c:hover {{ transform: scale(1.12); z-index: 2; }}
-        .hm-c.in {{ box-shadow: inset 0 0 0 2.5px {THEME["hm_in_border"]}; }}
         .hm-day {{
             width: 36px;
             font-size: 0.82rem;
@@ -738,16 +798,6 @@ st.markdown(
             background: {THEME["hm_scale_grad"]};
             border: 1px solid {THEME["border"]};
             display: inline-block;
-        }}
-        .sw-in {{
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
-            vertical-align: -2px;
-            margin-left: 6px;
-            background: {THEME["surface"]};
-            box-shadow: inset 0 0 0 2.5px {THEME["hm_in_border"]};
         }}
 
         /* --- קופסת כוח הקנייה --- */
@@ -802,6 +852,7 @@ st.markdown(
             border-radius: 50%;
             background: #10b981;
             display: inline-block;
+            flex-shrink: 0;
         }}
 
         /* --- טבלת דירוג מלאה --- */
@@ -1006,19 +1057,185 @@ st.markdown(
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
         }}
 
-        /* --- רספונסיביות --- */
+        /* --- טאבלט --- */
         @media (max-width: 960px) {{
             .intro-grid {{ grid-template-columns: 1fr; }}
             .catalog-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
         }}
+
+        /* --- מובייל בלבד (לא משפיע כלל על מסך מחשב) --- */
         @media (max-width: 720px) {{
-            .winner {{ grid-template-columns: 1fr; padding: 24px; }}
-            .w-num {{ text-align: right; }}
-            .runners {{ grid-template-columns: 1fr; }}
-            .catalog-grid {{ grid-template-columns: 1fr; }}
-            .hm-c {{ height: 17px; }}
-            .hm-axis span:not(.hm-day) {{ font-size: 0.6rem; }}
-            .panel {{ padding: 18px; }}
+            .stApp, [data-testid="stAppViewContainer"] {{
+                background-attachment: scroll !important;
+                overflow-x: hidden !important;
+            }}
+            .block-container {{
+                padding: 0.75rem 0.85rem 3rem 0.85rem !important;
+            }}
+
+            /* סרגל עליון: לוגו בשורה ראשונה + 3 כפתורים יחד בשורה שנייה */
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) {{
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+                align-items: center !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(1),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(1) {{
+                flex: 1 0 100% !important;
+                width: 100% !important;
+                min-width: 100% !important;
+                margin-bottom: 2px;
+            }}
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(2),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(3),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(2),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(3) {{
+                flex: 1 1 0% !important;
+                width: auto !important;
+                min-width: 0 !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(4),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(4) {{
+                flex: 0 0 46px !important;
+                width: 46px !important;
+                min-width: 46px !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) .stButton > button {{
+                padding: 0.4rem 0.55rem !important;
+                font-size: 0.84rem !important;
+                white-space: nowrap !important;
+            }}
+            .brand-logo {{ font-size: 1.05rem; }}
+            .brand-icon {{ width: 30px; height: 30px; }}
+            .nav-divider {{ margin: 6px 0 14px 0; }}
+
+            /* ביטול רווחים מעמודות ריקות במובייל */
+            [data-testid="stColumn"]:empty,
+            [data-testid="column"]:empty {{
+                display: none !important;
+            }}
+
+            /* Hero צפוף + החלפת כרטיסיות הסיפתח לאקורדיונים סגורים כדי שהעלאת הקובץ תציץ */
+            .hero-box {{ margin: 0 auto 12px auto; }}
+            .hero-badge {{ font-size: 0.76rem; padding: 4px 11px; margin-bottom: 8px; }}
+            .hero-title {{ font-size: 1.65rem; line-height: 1.18; margin-bottom: 8px; }}
+            .hero-subtitle {{ font-size: 0.9rem; line-height: 1.48; }}
+            .intro-grid {{ display: none !important; }}
+            .intro-mobile {{ display: flex !important; }}
+
+            /* אזור העלאת קובץ וכפתור מדריך */
+            [data-testid="stFileUploaderDropzone"] {{
+                padding: 16px 14px !important;
+                border-radius: 16px !important;
+            }}
+            [data-testid="stFileUploaderDropzone"] > div {{
+                flex-direction: column !important;
+                align-items: center !important;
+                text-align: center !important;
+                gap: 8px !important;
+            }}
+            [data-testid="stFileUploaderDropzoneInstructions"] {{
+                margin: 0 !important;
+                text-align: center !important;
+                white-space: normal !important;
+            }}
+            .stButton > button[kind="tertiary"],
+            .stButton > button[data-testid="stBaseButton-tertiary"] {{
+                white-space: normal !important;
+                height: auto !important;
+                line-height: 1.45 !important;
+                text-align: center !important;
+                font-size: 0.88rem !important;
+                padding: 0.35rem 0.25rem !important;
+            }}
+            .privacy-strip {{ padding: 12px 14px; font-size: 0.85rem; }}
+
+            /* אזור תוצאות + 3 מובילים */
+            .res-head {{ margin: 28px 0 14px 0; }}
+            .res-head h2 {{ font-size: 1.38rem; }}
+            .res-meta-pill {{ font-size: 0.8rem; }}
+            .winner {{
+                grid-template-columns: 1fr;
+                padding: 20px 18px;
+                gap: 14px;
+                border-radius: 16px;
+            }}
+            .w-prov {{ font-size: 1.65rem; }}
+            .w-name {{ font-size: 0.94rem; }}
+            .w-num {{
+                text-align: right;
+                padding-top: 12px;
+                border-top: 1px solid rgba(255, 255, 255, 0.18);
+            }}
+            .w-sum {{ font-size: 2.55rem; }}
+            .w-unit {{ font-size: 0.86rem; }}
+
+            .runners {{ grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }}
+            .runner {{ padding: 15px 16px; flex-wrap: wrap; border-radius: 14px; }}
+            .r-rank {{ width: 34px; height: 34px; font-size: 1.15rem; }}
+            .r-prov {{ font-size: 1.02rem; }}
+            .r-name {{ font-size: 0.84rem; }}
+            .r-sum {{ font-size: 1.48rem; }}
+            .r-unit {{ font-size: 0.76rem; }}
+
+            /* מפת חום קריאה עם גלילה אופקית חלקה */
+            .panel {{ padding: 16px 14px; border-radius: 16px; margin-top: 16px; }}
+            .panel h3 {{ font-size: 1.18rem; }}
+            .panel .sub {{ font-size: 0.85rem; margin-bottom: 10px; }}
+            .mobile-scroll-hint {{ display: block; }}
+            .hm-scroll {{
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 6px;
+            }}
+            .hm {{ min-width: 500px; }}
+            .hm-c {{ height: 20px; }}
+            .hm-axis span:not(.hm-day) {{ font-size: 0.68rem; }}
+            .hm-legend {{ gap: 12px; font-size: 0.8rem; margin-top: 12px; }}
+
+            /* כוח קנייה + תעריף + טבלה מלאה */
+            .fun-purchase-box {{ padding: 18px 16px; border-radius: 16px; margin: 18px auto 14px auto; }}
+            .fun-purchase-title {{ font-size: 0.86rem; }}
+            .fun-purchase-text {{ font-size: 1.15rem; }}
+            .tariff-pill {{
+                font-size: 0.78rem;
+                padding: 6px 12px;
+                text-align: center;
+                flex-wrap: wrap;
+                justify-content: center;
+            }}
+            .ranked-wrapper {{
+                padding: 6px 10px 10px 10px;
+                border-radius: 14px;
+                -webkit-overflow-scrolling: touch;
+            }}
+            .ranked-table {{ min-width: 540px; font-size: 0.86rem; }}
+            .ranked-table th, .ranked-table td {{ padding: 10px 8px; }}
+
+            /* עמוד קטלוג */
+            .catalog-hero {{ margin-bottom: 14px; }}
+            .catalog-title {{ font-size: 1.65rem; }}
+            .catalog-subtitle {{ font-size: 0.92rem; }}
+            .catalog-grid {{ grid-template-columns: 1fr; gap: 14px; }}
+            .catalog-top {{ flex-wrap: wrap; padding: 14px 16px; }}
+            .catalog-body {{ padding: 14px 16px 16px 16px; }}
+
+            /* חלון מדריך: תמונה קומפקטית וכפתורי הקודם/הבא זה לצד זה */
+            [data-testid="stDialog"] img {{ max-height: 240px !important; }}
+            [data-testid="stDialog"] [data-testid="stHorizontalBlock"] {{
+                flex-direction: row !important;
+                gap: 10px !important;
+            }}
+            [data-testid="stDialog"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2),
+            [data-testid="stDialog"] [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(2) {{
+                display: none !important;
+            }}
+            [data-testid="stDialog"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+            [data-testid="stDialog"] [data-testid="stHorizontalBlock"] > [data-testid="column"] {{
+                flex: 1 1 0% !important;
+                min-width: 0 !important;
+            }}
         }}
         @media (prefers-reduced-motion: reduce) {{
             .winner {{ animation: none; }}
@@ -1193,25 +1410,6 @@ def _heatmap_color(ratio: float) -> str:
             return f"rgb({rgb[0]}, {rgb[1]}, {rgb[2]})"
     last = stops[-1][1]
     return f"rgb({last[0]}, {last[1]}, {last[2]})"
-
-
-def _plan_slots(plan) -> set:
-    days_str = (plan.days or "").strip()
-    hours_str = (plan.hours or "").strip()
-    slots = set()
-    if ":" in hours_str:
-        for rule in hours_str.split(";"):
-            if ":" not in rule:
-                continue
-            d_part, h_part = rule.strip().split(":", 1)
-            for d in _parse_range_set(d_part, ","):
-                for h in _parse_range_set(h_part, "&"):
-                    slots.add((d, h))
-    else:
-        d_set = _parse_range_set(days_str, ",") or set(range(1, 8))
-        h_set = _parse_range_set(hours_str, "&") or set(range(24))
-        slots = {(d, h) for d in d_set for h in h_set}
-    return slots
 
 
 def _season_note(plan, days_covered: int) -> str:
@@ -1389,18 +1587,10 @@ def render_top_three(top_3, days_covered: int):
         st.markdown(clean_html(f'<div class="runners">{"".join(runners)}</div>'), unsafe_allow_html=True)
 
 
-# --- מפת חום שבועית ---
-def render_heatmap(profile, best_plan):
+# --- מפת חום שבועית (נקייה, ללא סימון) ---
+def render_heatmap(profile):
     values = {key: float(v) for key, v in profile.by_day_hour.items()}
     vmax = max(values.values(), default=0.0) or 1.0
-
-    slots = (
-        _plan_slots(best_plan)
-        if best_plan is not None and best_plan.plan_type in ("standard", "regular")
-        else set()
-    )
-    if len(slots) >= 168:
-        slots = set()
 
     rows = []
     for d in range(1, 8):
@@ -1408,19 +1598,12 @@ def render_heatmap(profile, best_plan):
         for h in range(24):
             v = values.get((d, h), 0.0)
             color = _heatmap_color(v / vmax)
-            inside = " in" if (d, h) in slots else ""
             tip = f"{DAY_FULL[d]}, {h:02d}:00 — {v:,.1f} קוט״ש"
-            cells.append(f'<i class="hm-c{inside}" style="background:{color}" title="{tip}"></i>')
+            cells.append(f'<i class="hm-c" style="background:{color}" title="{tip}"></i>')
         rows.append(f'<div class="hm-row">{"".join(cells)}<span class="hm-day">{DAY_SHORT[d]}</span></div>')
 
     axis = "".join(f"<span>{h:02d}</span>" if h % 3 == 0 else "<span></span>" for h in range(24))
     axis_row = f'<div class="hm-row hm-axis">{axis}<span class="hm-day"></span></div>'
-
-    legend_in = ""
-    if slots:
-        legend_in = (
-            f'<span><i class="sw-in"></i>שעות ההנחה של {html.escape(best_plan.provider)}</span>'
-        )
 
     low_desc = "צפחה כהה" if IS_DARK else "תכלת בהיר"
     st.markdown(
@@ -1429,14 +1612,16 @@ def render_heatmap(profile, best_plan):
             <div class="panel">
                 <h3>📊 ככה נראה השבוע שלכם</h3>
                 <p class="sub">כל משבצת מייצגת שעה ביום. מ{low_desc} (צריכה נמוכה) ועד צהוב זהוב (שעות שיא הצריכה).</p>
-                <div class="hm">{"".join(rows)}{axis_row}</div>
+                <div class="mobile-scroll-hint">← החליקו לצד לצפייה בכל שעות היממה</div>
+                <div class="hm-scroll">
+                    <div class="hm">{"".join(rows)}{axis_row}</div>
+                </div>
                 <div class="hm-legend">
                     <span class="hm-scale">
                         <span>צריכה נמוכה</span>
                         <i class="hm-scale-bar"></i>
                         <span>צריכה גבוהה</span>
                     </span>
-                    {legend_in}
                 </div>
             </div>
             """
@@ -1492,6 +1677,7 @@ def render_ranked_list(all_ranked):
 
     table_html = f"""
     <div class="ranked-wrapper">
+        <div class="mobile-scroll-hint">← החליקו לצד לצפייה בכל העמודות</div>
         <table class="ranked-table">
             <thead>
                 <tr>
@@ -1553,6 +1739,33 @@ def render_home_page(plans, settings):
                         את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
                     </p>
                 </div>
+            </div>
+
+            <div class="intro-mobile">
+                <details class="intro-acc">
+                    <summary><span>💡 למה בכלל לעבור ספק?</span></summary>
+                    <p class="intro-acc-body">
+                        החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
+                        בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
+                        הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
+                    </p>
+                </details>
+                <details class="intro-acc">
+                    <summary><span>⏱️ מה צריך וכמה זמן זה לוקח?</span></summary>
+                    <p class="intro-acc-body">
+                        למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
+                        אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
+                        ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
+                    </p>
+                </details>
+                <details class="intro-acc renters">
+                    <summary><span>🔑 שוכרים? גם אתם יכולים לעבור!</span></summary>
+                    <p class="intro-acc-body">
+                        אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
+                        יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
+                        את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
+                    </p>
+                </details>
             </div>
             """
         ),
@@ -1629,7 +1842,7 @@ def render_home_page(plans, settings):
         )
 
         render_top_three(top_3, profile.days_covered)
-        render_heatmap(profile, top_3[0][1] if top_3 else None)
+        render_heatmap(profile)
 
         if top_3:
             render_fun_purchase_box(top_3[0][0])
