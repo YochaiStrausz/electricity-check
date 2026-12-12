@@ -4,7 +4,7 @@ import os
 import streamlit as st
 from main import get_plans, get_settings, make_data, get_top_plans
 
-# --- הגדרות בסיס (ודא שה-GID תואמים למה שעבד אצלך) ---
+# --- הגדרות בסיס ---
 SHEET_ID = "1Iaj5GevkeQOMoeIklB9CvxxBYJr7oeS2YTGbXen-utg"
 PLANS_GID = "0"
 SETTINGS_GID = "1874086190"
@@ -86,7 +86,45 @@ DAY_FULL = {
     7: "שבת",
 }
 
-st.set_page_config(page_title="מחשבון חיסכון בחשמל", page_icon="⚡", layout="wide")
+BOLT_SVG = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    '<path d="M13.2 2 5 13.5h5.8L9.6 22 19 10.2h-5.8z"/>'
+    "</svg>"
+)
+LOCK_SVG = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    '<rect x="5" y="11" width="14" height="10" rx="2"/>'
+    '<path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+    "</svg>"
+)
+
+
+def _make_page_icon():
+    """יוצר אייקון מותאם וחד ללשונית הדפדפן במקום אימוג'י."""
+    try:
+        from PIL import Image, ImageDraw
+
+        size = 256
+        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        draw.rounded_rectangle([(8, 8), (size - 8, size - 8)], radius=56, fill="#102a43")
+        bolt = [
+            (142, 42),
+            (72, 140),
+            (124, 140),
+            (110, 214),
+            (184, 114),
+            (132, 114),
+        ]
+        draw.polygon(bolt, fill="#38bdf8")
+        resample = getattr(Image, "Resampling", Image).LANCZOS
+        return img.resize((64, 64), resample)
+    except Exception:
+        return ":material/bolt:"
+
+
+st.set_page_config(page_title="מחשבון חיסכון בחשמל", page_icon=_make_page_icon(), layout="wide")
 
 # --- אתחול State ---
 if "page" not in st.session_state:
@@ -97,6 +135,8 @@ if "show_all_results" not in st.session_state:
     st.session_state.show_all_results = False
 if "dark_mode" not in st.session_state:
     st.session_state.dark_mode = False
+if "catalog_view" not in st.session_state:
+    st.session_state.catalog_view = "cards"
 
 
 def clean_html(raw: str) -> str:
@@ -104,126 +144,140 @@ def clean_html(raw: str) -> str:
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
-# --- הגדרת פלטת צבעים דינמית (Light / Dark) ---
+# --- פלטת צבעים נקייה ומאוזנת (Light / Dark) ---
 IS_DARK = st.session_state.dark_mode
 
 if IS_DARK:
     THEME = {
-        "bg": "#0b1120",
-        "bg_glow_1": "rgba(14, 165, 233, 0.16)",
-        "bg_glow_2": "rgba(59, 130, 246, 0.14)",
+        "bg": "#0f172a",
         "text": "#f1f5f9",
         "text_body": "#cbd5e1",
         "text_muted": "#94a3b8",
-        "surface": "#131f35",
-        "surface_alpha": "rgba(19, 31, 53, 0.90)",
-        "surface_soft": "#1b2a46",
-        "border": "#263754",
-        "border_strong": "#3b527a",
-        "divider": "#263754",
-        "btn_sec_bg": "#131f35",
-        "btn_sec_hover": "#1b2a46",
-        "btn_sec_border": "#334155",
-        "guide_btn_bg": "rgba(56, 189, 248, 0.22)",
-        "guide_btn_hover": "rgba(56, 189, 248, 0.34)",
+        "surface": "#162033",
+        "surface_soft": "#1e293b",
+        "border": "#2a3950",
+        "border_strong": "#3d5170",
+        "divider": "#263449",
+        "accent": "#2563eb",
+        "accent_hover": "#1d4ed8",
+        "accent_text": "#60a5fa",
+        "btn_sec_bg": "#162033",
+        "btn_sec_hover": "#1e2c44",
+        "btn_sec_border": "#33445d",
+        "guide_btn_bg": "#17253d",
+        "guide_btn_hover": "#1e3252",
         "guide_btn_border": "#38bdf8",
-        "guide_btn_text": "#f0f9ff",
-        "guide_btn_shadow": "0 4px 16px rgba(56, 189, 248, 0.28)",
-        "hero_grad": "linear-gradient(135deg, #38bdf8 0%, #60a5fa 100%)",
-        "renters_bg": "linear-gradient(180deg, #131f35 0%, #0f292e 100%)",
-        "renters_border": "#115e59",
-        "dropzone_border": "#38bdf8",
+        "guide_btn_text": "#e0f2fe",
+        "renters_bg": "#14272b",
+        "renters_border": "#1f4e52",
+        "renters_accent": "#2dd4bf",
+        "dropzone_border": "#3b82f6",
         "savings_green": "#34d399",
         "hm_scale_grad": "linear-gradient(270deg, #1e293b 0%, #1d4ed8 28%, #14b8a6 55%, #facc15 80%, #f5b800 100%)",
-        "fun_box_bg": "linear-gradient(135deg, #172554 0%, #0c4a6e 100%)",
-        "fun_box_border": "1px solid #38bdf8",
-        "table_hover": "#1b2a46",
-        "table_row_border": "#1e2e4a",
-        "rank_pill_bg": "#1e2e4a",
+        "winner_bg": "#11243e",
+        "winner_border": "#2b4d78",
+        "fun_box_bg": "#16243b",
+        "fun_box_border": "#2b4569",
+        "fun_box_accent": "#38bdf8",
+        "fun_box_text": "#f1f5f9",
+        "table_hover": "#1c2a42",
+        "table_row_border": "#243247",
+        "mobile_row_border": "#475c7a",
+        "mobile_col_border": "#243247",
+        "rank_pill_bg": "#1e2c44",
         "rank_pill_text": "#cbd5e1",
-        "rank_1_bg": "rgba(56, 189, 248, 0.22)",
-        "rank_1_text": "#7dd3fc",
-        "rank_2_bg": "rgba(59, 130, 246, 0.22)",
-        "rank_2_text": "#93c5fd",
-        "rank_3_bg": "rgba(20, 184, 166, 0.22)",
+        "rank_1_bg": "#1d3b66",
+        "rank_1_text": "#93c5fd",
+        "rank_2_bg": "#1b3352",
+        "rank_2_text": "#7dd3fc",
+        "rank_3_bg": "#153839",
         "rank_3_text": "#5eead4",
-        "req_bg": "rgba(245, 158, 11, 0.16)",
-        "req_text": "#fde68a",
-        "req_border": "#d97706",
-        "cat_top_bg": "linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%)",
-        "cat_card_border": "#334155",
+        "req_bg": "#2b2412",
+        "req_text": "#fcd34d",
+        "req_border": "#92400e",
+        "cat_top_bg": "#0b1a30",
+        "cat_card_border": "#33445d",
         "schedule_bg": "#0f172a",
-        "schedule_border": "#263754",
+        "schedule_border": "#2a3950",
         "schedule_accent": "#38bdf8",
-        "r_rank_2_bg": "rgba(56, 189, 248, 0.2)",
+        "r_rank_2_bg": "#1b3352",
         "r_rank_2_text": "#7dd3fc",
-        "r_rank_3_bg": "rgba(20, 184, 166, 0.2)",
+        "r_rank_3_bg": "#153839",
         "r_rank_3_text": "#5eead4",
-        "dialog_bg": "#0f172a",
+        "dialog_bg": "#111b2e",
+        "logo_bg": "#1e3a5f",
+        "logo_fg": "#38bdf8",
     }
 else:
     THEME = {
-        "bg": "#eef6fc",
-        "bg_glow_1": "rgba(147, 213, 253, 0.55)",
-        "bg_glow_2": "rgba(191, 219, 254, 0.65)",
-        "text": "#0f172a",
-        "text_body": "#334155",
-        "text_muted": "#64748b",
+        "bg": "#f3f7fb",
+        "text": "#102a43",
+        "text_body": "#334e68",
+        "text_muted": "#627d98",
         "surface": "#ffffff",
-        "surface_alpha": "rgba(255, 255, 255, 0.90)",
-        "surface_soft": "#f8fafc",
-        "border": "#cbd5e1",
-        "border_strong": "#94a3b8",
-        "divider": "#bfdbfe",
+        "surface_soft": "#f7fafc",
+        "border": "#d9e2ec",
+        "border_strong": "#bcccdc",
+        "divider": "#d9e2ec",
+        "accent": "#1d4ed8",
+        "accent_hover": "#1e40af",
+        "accent_text": "#1d4ed8",
         "btn_sec_bg": "#ffffff",
-        "btn_sec_hover": "#f8fafc",
-        "btn_sec_border": "#cbd5e1",
-        "guide_btn_bg": "#dbeafe",
-        "guide_btn_hover": "#bfdbfe",
-        "guide_btn_border": "#1d4ed8",
-        "guide_btn_text": "#1e3a8a",
-        "guide_btn_shadow": "0 4px 14px rgba(29, 78, 216, 0.20)",
-        "hero_grad": "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)",
-        "renters_bg": "linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%)",
-        "renters_border": "#99f6e4",
-        "dropzone_border": "#60a5fa",
-        "savings_green": "#059669",
+        "btn_sec_hover": "#f0f4f8",
+        "btn_sec_border": "#bcccdc",
+        "guide_btn_bg": "#e8f1fb",
+        "guide_btn_hover": "#dbeafe",
+        "guide_btn_border": "#2563eb",
+        "guide_btn_text": "#102a43",
+        "renters_bg": "#f4fbfa",
+        "renters_border": "#b8e1dc",
+        "renters_accent": "#0f766e",
+        "dropzone_border": "#6294d8",
+        "savings_green": "#047857",
         "hm_scale_grad": "linear-gradient(270deg, #ebf5ff 0%, #93c5fd 28%, #5eead4 55%, #fde047 80%, #f5b800 100%)",
-        "fun_box_bg": "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
-        "fun_box_border": "none",
-        "table_hover": "#f0f9ff",
-        "table_row_border": "#f1f5f9",
-        "rank_pill_bg": "#f1f5f9",
-        "rank_pill_text": "#475569",
+        "winner_bg": "#102a43",
+        "winner_border": "#102a43",
+        "fun_box_bg": "#e8f1fb",
+        "fun_box_border": "#bfdbfe",
+        "fun_box_accent": "#1d4ed8",
+        "fun_box_text": "#102a43",
+        "table_hover": "#f5f9fd",
+        "table_row_border": "#e6edf4",
+        "mobile_row_border": "#8aa0b8",
+        "mobile_col_border": "#e2e8f0",
+        "rank_pill_bg": "#eef2f6",
+        "rank_pill_text": "#334e68",
         "rank_1_bg": "#dbeafe",
         "rank_1_text": "#1e40af",
         "rank_2_bg": "#e0f2fe",
         "rank_2_text": "#0369a1",
-        "rank_3_bg": "#ccfbf1",
+        "rank_3_bg": "#d5f5ef",
         "rank_3_text": "#0f766e",
-        "req_bg": "#fffbeb",
-        "req_text": "#92400e",
-        "req_border": "#f59e0b",
-        "cat_top_bg": "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
-        "cat_card_border": "#94a3b8",
-        "schedule_bg": "#f1f5f9",
-        "schedule_border": "#cbd5e1",
+        "req_bg": "#fef9e7",
+        "req_text": "#8a5a00",
+        "req_border": "#e5c158",
+        "cat_top_bg": "#102a43",
+        "cat_card_border": "#9fb3c8",
+        "schedule_bg": "#f5f8fb",
+        "schedule_border": "#d9e2ec",
         "schedule_accent": "#1d4ed8",
         "r_rank_2_bg": "#e0f2fe",
         "r_rank_2_text": "#0369a1",
-        "r_rank_3_bg": "#ccfbf1",
+        "r_rank_3_bg": "#d5f5ef",
         "r_rank_3_text": "#0f766e",
         "dialog_bg": "#ffffff",
+        "logo_bg": "#102a43",
+        "logo_fg": "#38bdf8",
     }
 
-# --- עיצוב מלא (דסקטופ + התאמה נקייה למובייל) ---
+# --- עיצוב: IBM Plex Sans Hebrew, פלטת תכלת-נייבי נקייה, RTL מלא ---
 st.markdown(
     clean_html(
         f"""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap');
 
-        /* --- בסיס, פונט ו-RTL מלא --- */
+        /* --- בסיס, פונט ו-RTL --- */
         html, body, .stApp,
         [data-testid="stAppViewContainer"],
         [data-testid="stMain"],
@@ -234,11 +288,11 @@ st.markdown(
         [data-baseweb="popover"] {{
             direction: rtl !important;
             text-align: right !important;
-            font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'IBM Plex Sans Hebrew', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             color: {THEME["text"]};
         }}
         p, h1, h2, h3, h4, h5, h6, td, th, li, label, button, input, textarea, a {{
-            font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'IBM Plex Sans Hebrew', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }}
         [data-testid="stMarkdownContainer"],
         [data-testid="stMarkdownContainer"] p,
@@ -248,24 +302,24 @@ st.markdown(
         [data-testid="stWidgetLabel"],
         [data-testid="stWidgetLabel"] p,
         [data-baseweb="select"] > div,
-        [data-baseweb="popover"] li {{
+        [data-baseweb="popover"] li,
+        [data-testid="stCheckbox"] label,
+        [data-testid="stCheckbox"] p {{
             direction: rtl !important;
             text-align: right !important;
         }}
-        [data-testid="stWidgetLabel"] p {{
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stCheckbox"] p {{
             color: {THEME["text"]} !important;
-            font-weight: 600 !important;
+            font-weight: 500 !important;
+            font-size: 0.92rem !important;
         }}
         .stApp, [data-testid="stAppViewContainer"] {{
             background-color: {THEME["bg"]};
-            background-image:
-                radial-gradient(at 82% 0%, {THEME["bg_glow_1"]} 0px, transparent 52%),
-                radial-gradient(at 14% 8%, {THEME["bg_glow_2"]} 0px, transparent 48%);
-            background-attachment: fixed;
         }}
         .block-container {{
-            max-width: 1080px !important;
-            padding-top: 0.45rem !important;
+            max-width: 1040px !important;
+            padding-top: 0.85rem !important;
             padding-bottom: 4rem !important;
             margin: 0 auto !important;
         }}
@@ -277,82 +331,120 @@ st.markdown(
             height: 0;
         }}
 
-        /* --- סרגל ניווט עליון --- */
+        /* --- סרגל עליון --- */
+        .brand-logo {{
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: {THEME["text"]};
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+        }}
+        .brand-icon {{
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: {THEME["logo_bg"]};
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }}
+        .brand-icon svg {{
+            width: 18px;
+            height: 18px;
+            fill: {THEME["logo_fg"]};
+        }}
         .nav-divider {{
             height: 1px;
-            background: linear-gradient(90deg, transparent, {THEME["divider"]}, transparent);
-            margin: 8px 0 14px 0;
+            background: {THEME["divider"]};
+            margin: 10px 0 22px 0;
         }}
 
         /* --- כפתורים של Streamlit --- */
         .stButton > button {{
-            border-radius: 999px !important;
-            font-weight: 700 !important;
-            padding: 0.48rem 1.1rem !important;
-            transition: all 0.18s ease !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            padding: 0.48rem 1rem !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease !important;
             height: auto !important;
             min-height: 0 !important;
-            line-height: 1.35 !important;
-            white-space: normal !important;
-            overflow: visible !important;
-            text-overflow: clip !important;
+            line-height: 1.4 !important;
         }}
         .stButton > button[kind="primary"],
         .stButton > button[data-testid="stBaseButton-primary"] {{
-            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
-            border: 1px solid #1d4ed8 !important;
+            background: {THEME["accent"]} !important;
+            border: 1px solid {THEME["accent"]} !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
         }}
         .stButton > button[kind="primary"]:hover,
         .stButton > button[data-testid="stBaseButton-primary"]:hover {{
-            filter: brightness(1.08);
-            transform: translateY(-1px);
+            background: {THEME["accent_hover"]} !important;
+            border-color: {THEME["accent_hover"]} !important;
         }}
         .stButton > button[kind="secondary"],
         .stButton > button[data-testid="stBaseButton-secondary"] {{
             background: {THEME["btn_sec_bg"]} !important;
-            border: 1.5px solid {THEME["btn_sec_border"]} !important;
+            border: 1px solid {THEME["btn_sec_border"]} !important;
             color: {THEME["text"]} !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
         }}
         .stButton > button[kind="secondary"]:hover,
         .stButton > button[data-testid="stBaseButton-secondary"]:hover {{
-            border-color: #38bdf8 !important;
-            color: {THEME["guide_btn_text"]} !important;
+            border-color: {THEME["accent"]} !important;
             background: {THEME["btn_sec_hover"]} !important;
-            transform: translateY(-1px);
         }}
 
-        /* --- כפתור מדריך בולט מעל תיבת העלאת הקובץ --- */
+        /* --- מלבן לחיץ למדריך מעל תיבת ההעלאה (שתי שורות מלאות בלי חיתוך) --- */
         .stButton > button[kind="tertiary"],
         .stButton > button[data-testid="stBaseButton-tertiary"] {{
             background: {THEME["guide_btn_bg"]} !important;
             border: 1.5px solid {THEME["guide_btn_border"]} !important;
             color: {THEME["guide_btn_text"]} !important;
-            font-weight: 800 !important;
-            font-size: 0.96rem !important;
-            border-radius: 14px !important;
-            padding: 0.65rem 1.25rem !important;
-            margin: 0 auto 10px auto !important;
-            display: block !important;
+            font-weight: 600 !important;
+            font-size: 0.95rem !important;
+            line-height: 1.5 !important;
+            border-radius: 10px !important;
+            padding: 0.72rem 1.1rem !important;
+            margin: 0 auto 12px auto !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
             width: 100% !important;
+            height: auto !important;
+            min-height: 48px !important;
+            text-align: center !important;
             text-decoration: none !important;
-            box-shadow: {THEME["guide_btn_shadow"]} !important;
-            transition: all 0.18s ease !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+        }}
+        .stButton > button[kind="tertiary"] *,
+        .stButton > button[data-testid="stBaseButton-tertiary"] *,
+        .stButton > button[kind="tertiary"] p,
+        .stButton > button[data-testid="stBaseButton-tertiary"] p {{
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            text-align: center !important;
+            color: {THEME["guide_btn_text"]} !important;
+            margin: 0 !important;
+            line-height: 1.5 !important;
         }}
         .stButton > button[kind="tertiary"]:hover,
         .stButton > button[data-testid="stBaseButton-tertiary"]:hover {{
             background: {THEME["guide_btn_hover"]} !important;
-            transform: translateY(-1px);
         }}
 
-        /* --- התאמת Selectbox למצב כהה/בהיר --- */
+        /* --- Selectbox ו-Toggle --- */
         [data-baseweb="select"] > div {{
             background-color: {THEME["surface"]} !important;
-            border-color: {THEME["border"]} !important;
+            border-color: {THEME["border_strong"]} !important;
             color: {THEME["text"]} !important;
-            border-radius: 12px !important;
+            border-radius: 8px !important;
         }}
         [data-baseweb="select"] svg {{
             fill: {THEME["text_muted"]} !important;
@@ -371,32 +463,30 @@ st.markdown(
             background-color: {THEME["surface_soft"]} !important;
         }}
 
-        /* --- Hero ממורכז --- */
+        /* --- כותרת ראשית --- */
         .hero-box {{
             text-align: center;
-            max-width: 780px;
-            margin: 0 auto 16px auto;
+            max-width: 720px;
+            margin: 2px auto 22px auto;
         }}
         .hero-title {{
-            font-size: clamp(2rem, 4.6vw, 2.85rem);
-            font-weight: 900;
-            line-height: 1.16;
-            letter-spacing: -0.025em;
+            font-size: clamp(1.9rem, 4.2vw, 2.55rem);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
             color: {THEME["text"]};
             margin: 0 0 10px 0;
             text-align: center !important;
         }}
-        .hero-gradient {{
-            background: {THEME["hero_grad"]};
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .hero-accent {{
+            color: {THEME["accent_text"]};
         }}
         .hero-subtitle {{
-            font-size: 1.08rem;
+            font-size: 1.04rem;
             color: {THEME["text_body"]};
             line-height: 1.6;
             margin: 0 auto;
-            max-width: 660px;
+            max-width: 640px;
             text-align: center !important;
         }}
 
@@ -404,36 +494,33 @@ st.markdown(
         .intro-grid {{
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            margin: 0 auto 20px auto;
+            gap: 14px;
+            margin: 0 auto 24px auto;
             direction: rtl;
         }}
         .intro-card {{
-            background: {THEME["surface_alpha"]};
+            background: {THEME["surface"]};
             border: 1px solid {THEME["border"]};
-            border-top: 4px solid #0284c7;
-            border-radius: 16px;
-            padding: 18px 20px;
-            box-shadow: 0 8px 22px -12px rgba(2, 132, 199, 0.22);
+            border-top: 3px solid {THEME["accent"]};
+            border-radius: 10px;
+            padding: 16px 18px;
+            box-shadow: 0 1px 3px rgba(16, 42, 67, 0.05);
             text-align: right;
             direction: rtl;
         }}
         .intro-card.renters {{
-            border-top-color: #0d9488;
+            border-top-color: {THEME["renters_accent"]};
             background: {THEME["renters_bg"]};
             border-color: {THEME["renters_border"]};
         }}
         .intro-head {{
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 1.04rem;
-            font-weight: 800;
+            font-size: 1rem;
+            font-weight: 700;
             color: {THEME["text"]};
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }}
         .intro-body {{
-            font-size: 0.9rem;
+            font-size: 0.89rem;
             color: {THEME["text_body"]};
             line-height: 1.58;
             margin: 0;
@@ -446,17 +533,16 @@ st.markdown(
             direction: rtl;
         }}
         .intro-acc {{
-            background: {THEME["surface_alpha"]};
+            background: {THEME["surface"]};
             border: 1px solid {THEME["border"]};
-            border-right: 4px solid #0284c7;
-            border-radius: 12px;
+            border-right: 3px solid {THEME["accent"]};
+            border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 4px 12px -8px rgba(2, 132, 199, 0.18);
             text-align: right;
             direction: rtl;
         }}
         .intro-acc.renters {{
-            border-right-color: #0d9488;
+            border-right-color: {THEME["renters_accent"]};
             background: {THEME["renters_bg"]};
             border-color: {THEME["renters_border"]};
         }}
@@ -468,15 +554,15 @@ st.markdown(
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            font-size: 0.94rem;
-            font-weight: 800;
+            font-size: 0.93rem;
+            font-weight: 600;
             color: {THEME["text"]};
             user-select: none;
         }}
         .intro-acc summary::-webkit-details-marker {{ display: none; }}
         .intro-acc summary::after {{
             content: "▾";
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             color: {THEME["text_muted"]};
             transition: transform 0.2s ease;
             flex-shrink: 0;
@@ -494,11 +580,10 @@ st.markdown(
         [data-testid="stFileUploader"] label {{ display: none !important; }}
         [data-testid="stFileUploaderDropzone"] {{
             background: {THEME["surface"]} !important;
-            border: 2px dashed {THEME["dropzone_border"]} !important;
-            border-radius: 20px !important;
-            padding: 26px 24px !important;
-            box-shadow: 0 12px 32px -12px rgba(37, 99, 235, 0.18) !important;
-            transition: all 0.2s ease !important;
+            border: 1.5px dashed {THEME["dropzone_border"]} !important;
+            border-radius: 12px !important;
+            padding: 24px 22px !important;
+            transition: border-color 0.15s ease !important;
             direction: rtl !important;
             color: {THEME["text"]} !important;
         }}
@@ -506,50 +591,46 @@ st.markdown(
         [data-testid="stFileUploaderDropzone"] span,
         [data-testid="stFileUploaderFile"] {{
             color: {THEME["text_body"]} !important;
-            white-space: normal !important;
-            overflow: visible !important;
-            text-overflow: clip !important;
         }}
         [data-testid="stFileUploaderDropzone"]:hover {{
-            border-color: #2563eb !important;
-            transform: translateY(-2px);
+            border-color: {THEME["accent"]} !important;
         }}
         [data-testid="stFileUploaderDropzone"] button {{
-            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+            background: {THEME["accent"]} !important;
             color: #ffffff !important;
             border: none !important;
-            border-radius: 999px !important;
-            font-weight: 700 !important;
-            padding: 0.45rem 1.25rem !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            padding: 0.45rem 1.15rem !important;
         }}
 
         /* --- רצועת הפרטיות --- */
         .privacy-strip {{
             display: flex;
             align-items: flex-start;
-            gap: 12px;
-            background: {THEME["surface_alpha"]};
+            gap: 10px;
+            background: {THEME["surface"]};
             border: 1px solid {THEME["border"]};
-            border-radius: 14px;
-            padding: 14px 18px;
-            margin-top: 14px;
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin-top: 12px;
             color: {THEME["text_body"]};
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             line-height: 1.55;
-            backdrop-filter: blur(8px);
             text-align: right;
             direction: rtl;
         }}
-        .privacy-strip b {{ color: {THEME["text"]}; }}
+        .privacy-strip b {{ color: {THEME["text"]}; font-weight: 600; }}
         .privacy-icon {{
-            font-size: 1.2rem;
-            line-height: 1.3;
+            color: {THEME["text_muted"]};
+            margin-top: 2px;
             flex-shrink: 0;
+            display: inline-flex;
         }}
 
         /* --- כותרת אזור תוצאות --- */
         .res-head {{
-            margin: 42px 0 18px 0;
+            margin: 38px 0 16px 0;
             display: flex;
             align-items: baseline;
             justify-content: space-between;
@@ -557,91 +638,86 @@ st.markdown(
             flex-wrap: wrap;
         }}
         .res-head h2 {{
-            font-size: 1.85rem;
-            font-weight: 900;
+            font-size: 1.65rem;
+            font-weight: 700;
             color: {THEME["text"]};
             margin: 0;
         }}
         .res-meta-pill {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["badge_border"] if "badge_border" in THEME else THEME["border"]};
-            color: {THEME["badge_text"] if "badge_text" in THEME else THEME["text"]};
-            font-size: 0.86rem;
-            font-weight: 700;
-            padding: 5px 14px;
-            border-radius: 999px;
+            border: 1px solid {THEME["border"]};
+            color: {THEME["text_muted"]};
+            font-size: 0.84rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 6px;
         }}
 
         /* --- תצוגת 3 המובילים --- */
-        @keyframes rise {{
-            from {{ opacity: 0; transform: translateY(18px); }}
-            to {{ opacity: 1; transform: none; }}
-        }}
         .winner {{
-            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 52%, #1d4ed8 100%);
+            background: {THEME["winner_bg"]};
             color: #ffffff;
-            border-radius: 20px;
-            padding: 30px 34px;
+            border-radius: 12px;
+            padding: 26px 30px;
             display: grid;
             grid-template-columns: 1.25fr 1fr;
             gap: 24px;
             align-items: center;
-            border: 1px solid rgba(125, 211, 252, 0.35);
-            box-shadow: 0 18px 40px -14px rgba(12, 74, 110, 0.5);
-            animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+            border: 1px solid {THEME["winner_border"]};
         }}
         .w-tag {{
             display: inline-block;
-            background: #e0f2fe;
-            color: #0c4a6e;
-            font-weight: 800;
-            font-size: 0.82rem;
-            padding: 4px 14px;
-            border-radius: 999px;
-            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #e0f2fe;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
         }}
         .w-prov {{
-            font-size: 2.2rem;
-            font-weight: 900;
-            line-height: 1.12;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.15;
             color: #ffffff;
         }}
         .w-name {{
-            color: #bae6fd;
-            font-size: 1.05rem;
-            font-weight: 500;
-            margin-top: 6px;
+            color: #cbd5e1;
+            font-size: 1.02rem;
+            font-weight: 400;
+            margin-top: 4px;
         }}
         .w-num {{ text-align: left; }}
         .w-sum {{
-            font-weight: 900;
+            font-weight: 700;
             line-height: 1;
             color: #6ee7b7;
-            font-size: clamp(2.8rem, 7vw, 4.3rem);
+            font-size: clamp(2.5rem, 6.5vw, 3.8rem);
             direction: ltr;
+            font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
         }}
         .w-unit {{
-            color: #e0f2fe;
-            font-size: 0.94rem;
-            font-weight: 600;
-            margin-top: 8px;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 6px;
         }}
         .req-note {{
-            margin-top: 14px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            line-height: 1.5;
-            background: rgba(254, 243, 199, 0.16);
-            border: 1.5px solid #fcd34d;
-            color: #fef3c7;
-            padding: 8px 13px;
-            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.45;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fde68a;
+            padding: 7px 11px;
+            border-radius: 8px;
         }}
         .season-note {{
             margin-top: 10px;
-            font-size: 0.8rem;
-            color: #cbd5e1;
+            font-size: 0.78rem;
+            color: #94a3b8;
             line-height: 1.45;
         }}
 
@@ -649,105 +725,120 @@ st.markdown(
         .runners {{
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-top: 16px;
+            gap: 14px;
+            margin-top: 14px;
         }}
         .runner {{
             background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
-            border-radius: 16px;
-            padding: 20px 22px;
+            border: 1px solid {THEME["border"]};
+            border-radius: 10px;
+            padding: 18px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 14px;
-            box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.16);
         }}
-        .runner-2 {{ border-right: 5px solid #0284c7; }}
-        .runner-3 {{ border-right: 5px solid #0d9488; }}
-        .r-id {{ display: flex; align-items: center; gap: 14px; min-width: 0; }}
+        .runner-2 {{ border-right: 4px solid {THEME["accent"]}; }}
+        .runner-3 {{ border-right: 4px solid {THEME["renters_accent"]}; }}
+        .r-id {{ display: flex; align-items: center; gap: 12px; min-width: 0; }}
         .r-rank {{
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-weight: 900;
-            font-size: 1.35rem;
+            font-weight: 700;
+            font-size: 1.15rem;
             flex-shrink: 0;
         }}
         .r-rank-2 {{ background: {THEME["r_rank_2_bg"]}; color: {THEME["r_rank_2_text"]}; }}
         .r-rank-3 {{ background: {THEME["r_rank_3_bg"]}; color: {THEME["r_rank_3_text"]}; }}
-        .r-prov {{ font-weight: 800; font-size: 1.12rem; color: {THEME["text"]}; }}
-        .r-name {{ font-size: 0.9rem; color: {THEME["text_body"]}; margin-top: 2px; }}
+        .r-prov {{ font-weight: 700; font-size: 1.08rem; color: {THEME["text"]}; }}
+        .r-name {{ font-size: 0.88rem; color: {THEME["text_body"]}; margin-top: 2px; }}
         .r-sum {{
-            font-weight: 900;
-            font-size: 1.75rem;
+            font-weight: 700;
+            font-size: 1.6rem;
             color: {THEME["savings_green"]};
             line-height: 1;
             direction: ltr;
+            font-variant-numeric: tabular-nums;
         }}
         .r-unit {{
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.78rem;
+            font-weight: 500;
             color: {THEME["text_muted"]};
             margin-top: 4px;
             text-align: left;
         }}
         .r-extra {{ margin-top: 6px; }}
 
-        /* --- מפת חום שבועית (נקייה, ללא סימון) --- */
+        /* --- קופסת כוח הקנייה (מעל מפת החום ומתחת ל-3 המקומות הראשונים) --- */
+        .fun-purchase-box {{
+            margin: 16px 0 0 0;
+            background: {THEME["fun_box_bg"]};
+            border: 1px solid {THEME["fun_box_border"]};
+            border-right: 4px solid {THEME["fun_box_accent"]};
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+        }}
+        .fun-purchase-text {{
+            font-size: 1.18rem;
+            color: {THEME["fun_box_text"]};
+            font-weight: 600;
+            line-height: 1.45;
+            text-align: center !important;
+        }}
+
+        /* --- מפת חום שבועית --- */
         .panel {{
             background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
-            border-radius: 18px;
-            padding: 24px 26px;
-            margin-top: 22px;
-            box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.14);
+            border: 1px solid {THEME["border"]};
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-top: 18px;
         }}
         .panel h3 {{
-            font-size: 1.4rem;
-            font-weight: 900;
+            font-size: 1.3rem;
+            font-weight: 700;
             color: {THEME["text"]};
             margin: 0 0 4px 0;
         }}
         .panel .sub {{
             color: {THEME["text_body"]};
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             margin: 0 0 16px 0;
         }}
         .mobile-scroll-hint {{
             display: none;
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 500;
             color: {THEME["text_muted"]};
             margin: 0 0 8px 0;
             text-align: right;
         }}
         .hm-scroll {{ width: 100%; }}
-        .hm {{ direction: ltr; display: flex; flex-direction: column; gap: 4px; }}
-        .hm-row {{ display: flex; gap: 4px; align-items: center; }}
+        .hm {{ direction: ltr; display: flex; flex-direction: column; gap: 3px; }}
+        .hm-row {{ display: flex; gap: 3px; align-items: center; }}
         .hm-c {{
             flex: 1;
-            height: 23px;
-            border-radius: 4px;
+            height: 22px;
+            border-radius: 3px;
             display: block;
-            transition: transform 0.12s ease;
         }}
-        .hm-c:hover {{ transform: scale(1.12); z-index: 2; }}
         .hm-day {{
-            width: 36px;
-            font-size: 0.82rem;
-            font-weight: 700;
+            width: 34px;
+            font-size: 0.8rem;
+            font-weight: 600;
             color: {THEME["text_body"]};
             text-align: center;
             direction: rtl;
         }}
         .hm-axis span:not(.hm-day) {{
             flex: 1;
-            font-size: 0.72rem;
-            font-weight: 600;
+            font-size: 0.7rem;
+            font-weight: 500;
             color: {THEME["text_muted"]};
             text-align: center;
             white-space: nowrap;
@@ -755,11 +846,11 @@ st.markdown(
         .hm-legend {{
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 18px;
             flex-wrap: wrap;
-            margin-top: 16px;
-            font-size: 0.86rem;
-            font-weight: 600;
+            margin-top: 14px;
+            font-size: 0.84rem;
+            font-weight: 500;
             color: {THEME["text_body"]};
         }}
         .hm-scale {{
@@ -769,76 +860,40 @@ st.markdown(
         }}
         .hm-scale-bar {{
             width: 110px;
-            height: 12px;
+            height: 10px;
             border-radius: 999px;
             background: {THEME["hm_scale_grad"]};
             border: 1px solid {THEME["border"]};
             display: inline-block;
         }}
 
-        /* --- קופסת כוח הקנייה --- */
-        .fun-purchase-box {{
-            max-width: 780px;
-            margin: 24px auto 16px auto;
-            background: {THEME["fun_box_bg"]};
-            border: {THEME["fun_box_border"]};
-            border-radius: 20px;
-            padding: 22px 28px;
-            text-align: center;
-            color: #ffffff;
-            box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.4);
-        }}
-        .fun-purchase-title {{
-            font-size: 0.95rem;
-            color: #93c5fd;
-            font-weight: 600;
-            margin-bottom: 6px;
-            text-align: center !important;
-        }}
-        .fun-purchase-text {{
-            font-size: 1.4rem;
-            color: #ffffff;
-            font-weight: 800;
-            line-height: 1.4;
-            text-align: center !important;
-        }}
-
-        /* --- גלולת התעריף למטה --- */
+        /* --- שורת התעריף (ללא תאריך עדכון) --- */
         .bottom-tariff-wrap {{
             display: flex;
             justify-content: center;
-            margin: 8px 0 18px 0;
+            margin: 18px 0 14px 0;
         }}
         .tariff-pill {{
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: {THEME["surface_alpha"]};
+            background: {THEME["surface"]};
             border: 1px solid {THEME["border"]};
-            border-radius: 999px;
-            padding: 7px 16px;
+            border-radius: 8px;
+            padding: 6px 14px;
             font-size: 0.86rem;
-            font-weight: 600;
+            font-weight: 500;
             color: {THEME["text_body"]};
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }}
-        .tariff-dot {{
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #10b981;
-            display: inline-block;
-            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
         }}
 
-        /* --- טבלת דירוג מלאה --- */
+        /* --- טבלת דירוג מלאה + טבלת קטלוג --- */
         .ranked-wrapper {{
             background: {THEME["surface"]};
-            border-radius: 18px;
-            padding: 8px 20px 14px 20px;
-            margin-top: 18px;
-            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.16);
-            border: 1.5px solid {THEME["border"]};
+            border-radius: 12px;
+            padding: 6px 18px 12px 18px;
+            margin-top: 16px;
+            border: 1px solid {THEME["border"]};
             overflow-x: auto;
             direction: rtl;
         }}
@@ -847,34 +902,34 @@ st.markdown(
             border-collapse: collapse;
             direction: rtl;
             text-align: right;
-            font-size: 0.95rem;
+            font-size: 0.93rem;
         }}
         .ranked-table th {{
-            padding: 14px 12px;
+            padding: 13px 12px;
             color: {THEME["text_muted"]};
-            font-weight: 700;
-            font-size: 0.85rem;
-            border-bottom: 2px solid {THEME["border"]};
+            font-weight: 600;
+            font-size: 0.84rem;
+            border-bottom: 1.5px solid {THEME["border_strong"]};
             white-space: nowrap;
         }}
         .ranked-table td {{
-            padding: 14px 12px;
+            padding: 13px 12px;
             border-bottom: 1px solid {THEME["table_row_border"]};
             color: {THEME["text_body"]};
             vertical-align: middle;
         }}
-        .ranked-table td b {{ color: {THEME["text"]}; }}
+        .ranked-table td b {{ color: {THEME["text"]}; font-weight: 600; }}
         .ranked-table tr:last-child td {{ border-bottom: none; }}
         .ranked-table tbody tr:hover {{ background-color: {THEME["table_hover"]}; }}
         .rank-pill {{
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 10px;
-            font-weight: 800;
-            font-size: 0.88rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.86rem;
             background: {THEME["rank_pill_bg"]};
             color: {THEME["rank_pill_text"]};
         }}
@@ -882,70 +937,88 @@ st.markdown(
         .rank-pill-2 {{ background: {THEME["rank_2_bg"]}; color: {THEME["rank_2_text"]}; }}
         .rank-pill-3 {{ background: {THEME["rank_3_bg"]}; color: {THEME["rank_3_text"]}; }}
         .savings-cell {{
-            font-weight: 800;
+            font-weight: 700;
             color: {THEME["savings_green"]};
-            font-size: 1.06rem;
+            font-size: 1.02rem;
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }}
         .req-tag {{
             display: inline-block;
             background: {THEME["req_bg"]};
             color: {THEME["req_text"]};
             border: 1px solid {THEME["req_border"]};
-            border-radius: 999px;
-            padding: 3px 10px;
-            font-size: 0.82rem;
-            font-weight: 700;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }}
-        .muted-text {{ color: {THEME["text_muted"]}; font-size: 0.88rem; }}
+        .muted-text {{ color: {THEME["text_muted"]}; font-size: 0.86rem; }}
 
-        /* --- עמוד קטלוג: 3 בשורה, ניגודיות חזקה ויישור מלא לימין --- */
+        /* --- עמוד קטלוג: כרטיסיות (3 בשורה) + סינון ומתגי חברות --- */
         .catalog-hero {{
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             text-align: right !important;
             direction: rtl !important;
         }}
         .catalog-title {{
-            font-size: 2.15rem;
-            font-weight: 900;
+            font-size: 2rem;
+            font-weight: 700;
             color: {THEME["text"]};
             margin: 0 0 6px 0;
             text-align: right !important;
         }}
         .catalog-subtitle {{
-            font-size: 1.02rem;
+            font-size: 0.98rem;
             color: {THEME["text_body"]};
             margin: 0;
             text-align: right !important;
         }}
+        .filter-section-label {{
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: {THEME["text_muted"]};
+            margin: 8px 0 6px 0;
+            text-align: right !important;
+        }}
+        .catalog-count {{
+            font-size: 0.84rem;
+            color: {THEME["text_muted"]};
+            margin: 6px 0 4px 0;
+            text-align: right !important;
+        }}
+        .catalog-empty {{
+            background: {THEME["surface"]};
+            border: 1px solid {THEME["border"]};
+            border-radius: 10px;
+            padding: 24px 20px;
+            margin-top: 14px;
+            text-align: center;
+            color: {THEME["text_body"]};
+            font-size: 0.94rem;
+        }}
         .catalog-grid {{
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-            margin-top: 18px;
+            gap: 16px;
+            margin-top: 14px;
             direction: rtl;
         }}
         .catalog-card {{
             background: {THEME["surface"]};
             border: 1.5px solid {THEME["cat_card_border"]};
-            border-radius: 18px;
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 2px 8px rgba(16, 42, 67, 0.08);
             display: flex;
             flex-direction: column;
             text-align: right !important;
             direction: rtl !important;
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
-        }}
-        .catalog-card:hover {{
-            transform: translateY(-3px);
-            box-shadow: 0 18px 34px -10px rgba(37, 99, 235, 0.28);
-            border-color: #38bdf8;
         }}
         .catalog-top {{
             background: {THEME["cat_top_bg"]};
             color: #ffffff;
-            padding: 16px 18px;
+            padding: 14px 16px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -954,29 +1027,29 @@ st.markdown(
             direction: rtl !important;
         }}
         .catalog-provider {{
-            font-size: 1.12rem;
-            font-weight: 800;
+            font-size: 1.08rem;
+            font-weight: 700;
             color: #ffffff;
             text-align: right !important;
         }}
         .catalog-name {{
-            font-size: 0.88rem;
-            color: #bfdbfe;
+            font-size: 0.86rem;
+            color: #cbd5e1;
             margin-top: 2px;
             text-align: right !important;
         }}
         .discount-badge {{
             background: #facc15;
-            color: #0f172a;
-            font-weight: 800;
-            font-size: 0.8rem;
-            padding: 4px 10px;
-            border-radius: 999px;
+            color: #102a43;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 3px 9px;
+            border-radius: 6px;
             white-space: nowrap;
             flex-shrink: 0;
         }}
         .catalog-body {{
-            padding: 16px 18px 18px 18px;
+            padding: 14px 16px 16px 16px;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -987,16 +1060,16 @@ st.markdown(
         .schedule-row {{
             background: {THEME["schedule_bg"]};
             border: 1px solid {THEME["schedule_border"]};
-            border-right: 4px solid {THEME["schedule_accent"]};
-            border-radius: 10px;
-            padding: 9px 12px;
-            font-size: 0.88rem;
+            border-right: 3px solid {THEME["schedule_accent"]};
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 0.87rem;
             color: {THEME["text"]};
             line-height: 1.48;
             text-align: right !important;
         }}
         .catalog-notes {{
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: {THEME["text_muted"]};
             line-height: 1.5;
             text-align: right !important;
@@ -1012,17 +1085,13 @@ st.markdown(
         [data-testid="stDialog"] h2,
         [data-testid="stDialog"] h3,
         [data-testid="stDialog"] p,
-        [data-testid="stDialog"] span,
-        [data-testid="stDialog"] button {{
+        [data-testid="stDialog"] span {{
             color: {THEME["text"]} !important;
-            white-space: normal !important;
-            overflow: visible !important;
-            text-overflow: clip !important;
         }}
         .placeholder-img {{
-            border: 2px dashed {THEME["border_strong"]};
-            border-radius: 14px;
-            padding: 46px 16px;
+            border: 1.5px dashed {THEME["border_strong"]};
+            border-radius: 10px;
+            padding: 40px 16px;
             text-align: center;
             color: {THEME["text_muted"]};
             background-color: {THEME["surface_soft"]};
@@ -1032,9 +1101,8 @@ st.markdown(
             max-height: 360px;
             object-fit: contain;
             margin: 0 auto;
-            border-radius: 12px;
+            border-radius: 8px;
             border: 1px solid {THEME["border"]};
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
         }}
 
         /* --- טאבלט --- */
@@ -1043,72 +1111,83 @@ st.markdown(
             .catalog-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
         }}
 
-        /* --- מובייל בלבד (לא משפיע כלל על מסך מחשב) --- */
+        /* --- מובייל בלבד (לא משפיע על מסך מחשב) --- */
         @media (max-width: 720px) {{
             .stApp, [data-testid="stAppViewContainer"] {{
-                background-attachment: scroll !important;
                 overflow-x: hidden !important;
             }}
             .block-container {{
-                padding: 0.45rem 0.85rem 3rem 0.85rem !important;
+                padding: 0.65rem 0.85rem 3rem 0.85rem !important;
             }}
-            .nav-divider {{ margin: 6px 0 12px 0; }}
 
-            /* סרגל עליון במובייל: שני כפתורי ניווט + כפתור מצב כהה/בהיר בשורה נקייה */
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) {{
+            /* סרגל עליון: כותרת בשורה ראשונה + 3 כפתורים נקיים מתחתיה */
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) {{
                 display: flex !important;
                 flex-direction: row !important;
-                flex-wrap: nowrap !important;
-                gap: 8px !important;
+                flex-wrap: wrap !important;
+                row-gap: 12px !important;
+                column-gap: 8px !important;
                 align-items: center !important;
             }}
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) > [data-testid="stColumn"]:nth-child(1),
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) > [data-testid="column"]:nth-child(1) {{
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(1),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(1) {{
+                flex: 1 0 100% !important;
+                width: 100% !important;
+                min-width: 100% !important;
+                padding-bottom: 4px !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(2),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(3),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(2),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(3) {{
                 flex: 1 1 0% !important;
                 width: auto !important;
                 min-width: 0 !important;
             }}
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) > [data-testid="stColumn"]:nth-child(2),
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) > [data-testid="column"]:nth-child(2) {{
-                flex: 1 1 0% !important;
-                width: auto !important;
-                min-width: 0 !important;
-            }}
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) > [data-testid="stColumn"]:nth-child(3),
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) > [data-testid="column"]:nth-child(3) {{
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(4),
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(4) {{
                 flex: 0 0 46px !important;
                 width: 46px !important;
                 min-width: 46px !important;
             }}
-            [data-testid="stHorizontalBlock"]:has([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"]) .stButton > button {{
+            [data-testid="stHorizontalBlock"]:has(.brand-logo) .stButton > button {{
                 padding: 0.42rem 0.55rem !important;
-                font-size: 0.85rem !important;
+                font-size: 0.84rem !important;
+                white-space: nowrap !important;
             }}
+            .brand-logo {{
+                font-size: 1.06rem;
+                display: flex;
+                align-items: center;
+                min-height: 34px;
+            }}
+            .brand-icon {{ width: 30px; height: 30px; }}
+            .nav-divider {{ margin: 10px 0 14px 0; }}
 
-            /* ביטול רווחים מעמודות ריקות במובייל */
+            /* הסתרת עמודות רווח ריקות במובייל */
             [data-testid="stColumn"]:empty,
             [data-testid="column"]:empty {{
                 display: none !important;
             }}
 
-            /* Hero צפוף + החלפת כרטיסיות הסיפתח לאקורדיונים סגורים כדי שהעלאת הקובץ תציץ */
+            /* כותרת + אקורדיוני סיפתח */
             .hero-box {{ margin: 0 auto 12px auto; }}
-            .hero-title {{ font-size: 1.65rem; line-height: 1.18; margin-bottom: 8px; }}
-            .hero-subtitle {{ font-size: 0.9rem; line-height: 1.48; }}
+            .hero-title {{ font-size: 1.62rem; line-height: 1.2; margin-bottom: 8px; }}
+            .hero-subtitle {{ font-size: 0.91rem; line-height: 1.5; }}
             .intro-grid {{ display: none !important; }}
             .intro-mobile {{ display: flex !important; }}
 
-            /* כפתור מדריך בולט ואזור העלאת קובץ */
+            /* כפתור מדריך מלבני דו-שורתי במובייל — ללא שלוש נקודות */
             .stButton > button[kind="tertiary"],
             .stButton > button[data-testid="stBaseButton-tertiary"] {{
-                line-height: 1.42 !important;
-                text-align: center !important;
-                font-size: 0.88rem !important;
-                padding: 0.58rem 0.8rem !important;
+                font-size: 0.9rem !important;
+                line-height: 1.48 !important;
+                padding: 0.72rem 0.9rem !important;
+                border-radius: 10px !important;
             }}
             [data-testid="stFileUploaderDropzone"] {{
                 padding: 16px 14px !important;
-                border-radius: 16px !important;
+                border-radius: 12px !important;
             }}
             [data-testid="stFileUploaderDropzone"] > div {{
                 flex-direction: column !important;
@@ -1119,41 +1198,45 @@ st.markdown(
             [data-testid="stFileUploaderDropzoneInstructions"] {{
                 margin: 0 !important;
                 text-align: center !important;
+                white-space: normal !important;
             }}
             .privacy-strip {{ padding: 12px 14px; font-size: 0.85rem; }}
 
-            /* אזור תוצאות + 3 מובילים */
-            .res-head {{ margin: 28px 0 14px 0; }}
-            .res-head h2 {{ font-size: 1.38rem; }}
+            /* תוצאות + 3 מובילים */
+            .res-head {{ margin: 28px 0 12px 0; }}
+            .res-head h2 {{ font-size: 1.35rem; }}
             .res-meta-pill {{ font-size: 0.8rem; }}
             .winner {{
                 grid-template-columns: 1fr;
                 padding: 20px 18px;
                 gap: 14px;
-                border-radius: 16px;
             }}
-            .w-prov {{ font-size: 1.65rem; }}
+            .w-prov {{ font-size: 1.6rem; }}
             .w-name {{ font-size: 0.94rem; }}
             .w-num {{
                 text-align: right;
                 padding-top: 12px;
                 border-top: 1px solid rgba(255, 255, 255, 0.18);
             }}
-            .w-sum {{ font-size: 2.55rem; }}
-            .w-unit {{ font-size: 0.86rem; }}
+            .w-sum {{ font-size: 2.45rem; }}
+            .w-unit {{ font-size: 0.84rem; }}
 
-            .runners {{ grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }}
-            .runner {{ padding: 15px 16px; flex-wrap: wrap; border-radius: 14px; }}
-            .r-rank {{ width: 34px; height: 34px; font-size: 1.15rem; }}
-            .r-prov {{ font-size: 1.02rem; }}
+            .runners {{ grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }}
+            .runner {{ padding: 14px 16px; flex-wrap: wrap; }}
+            .r-rank {{ width: 32px; height: 32px; font-size: 1.05rem; }}
+            .r-prov {{ font-size: 1rem; }}
             .r-name {{ font-size: 0.84rem; }}
-            .r-sum {{ font-size: 1.48rem; }}
+            .r-sum {{ font-size: 1.45rem; }}
             .r-unit {{ font-size: 0.76rem; }}
 
-            /* מפת חום קריאה עם גלילה אופקית חלקה */
-            .panel {{ padding: 16px 14px; border-radius: 16px; margin-top: 16px; }}
-            .panel h3 {{ font-size: 1.18rem; }}
-            .panel .sub {{ font-size: 0.85rem; margin-bottom: 10px; }}
+            /* כוח קנייה */
+            .fun-purchase-box {{ padding: 13px 14px; margin-top: 12px; }}
+            .fun-purchase-text {{ font-size: 1.04rem; }}
+
+            /* מפת חום */
+            .panel {{ padding: 16px 14px; margin-top: 14px; }}
+            .panel h3 {{ font-size: 1.15rem; }}
+            .panel .sub {{ font-size: 0.84rem; margin-bottom: 10px; }}
             .mobile-scroll-hint {{ display: block; }}
             .hm-scroll {{
                 overflow-x: auto;
@@ -1163,36 +1246,50 @@ st.markdown(
             .hm {{ min-width: 500px; }}
             .hm-c {{ height: 20px; }}
             .hm-axis span:not(.hm-day) {{ font-size: 0.68rem; }}
-            .hm-legend {{ gap: 12px; font-size: 0.8rem; margin-top: 12px; }}
+            .hm-legend {{ gap: 12px; font-size: 0.8rem; margin-top: 10px; }}
 
-            /* כוח קנייה + תעריף + טבלה מלאה */
-            .fun-purchase-box {{ padding: 18px 16px; border-radius: 16px; margin: 18px auto 14px auto; }}
-            .fun-purchase-title {{ font-size: 0.86rem; }}
-            .fun-purchase-text {{ font-size: 1.15rem; }}
-            .tariff-pill {{
-                font-size: 0.78rem;
-                padding: 6px 12px;
-                text-align: center;
-                flex-wrap: wrap;
-                justify-content: center;
-            }}
+            /* תעריף */
+            .tariff-pill {{ font-size: 0.8rem; padding: 6px 12px; }}
+
+            /* טבלה במובייל: קווים אופקיים עבים בין שורות, קווים אנכיים דקים בין עמודות */
             .ranked-wrapper {{
-                padding: 6px 10px 10px 10px;
-                border-radius: 14px;
+                padding: 6px 8px 10px 8px;
+                border-radius: 10px;
                 -webkit-overflow-scrolling: touch;
             }}
-            .ranked-table {{ min-width: 540px; font-size: 0.86rem; }}
-            .ranked-table th, .ranked-table td {{ padding: 10px 8px; }}
+            .ranked-table {{
+                min-width: 540px;
+                font-size: 0.85rem;
+                border-collapse: collapse;
+            }}
+            .ranked-table th,
+            .ranked-table td {{
+                padding: 11px 9px;
+                border-left: 1px solid {THEME["mobile_col_border"]} !important;
+            }}
+            .ranked-table th:last-child,
+            .ranked-table td:last-child {{
+                border-left: none !important;
+            }}
+            .ranked-table thead tr th {{
+                border-bottom: 2.5px solid {THEME["mobile_row_border"]} !important;
+            }}
+            .ranked-table tbody tr td {{
+                border-bottom: 2.5px solid {THEME["mobile_row_border"]} !important;
+            }}
+            .ranked-table tbody tr:last-child td {{
+                border-bottom: none !important;
+            }}
 
             /* עמוד קטלוג */
             .catalog-hero {{ margin-bottom: 14px; }}
-            .catalog-title {{ font-size: 1.65rem; }}
-            .catalog-subtitle {{ font-size: 0.92rem; }}
-            .catalog-grid {{ grid-template-columns: 1fr; gap: 14px; }}
-            .catalog-top {{ flex-wrap: wrap; padding: 14px 16px; }}
-            .catalog-body {{ padding: 14px 16px 16px 16px; }}
+            .catalog-title {{ font-size: 1.6rem; }}
+            .catalog-subtitle {{ font-size: 0.9rem; }}
+            .catalog-grid {{ grid-template-columns: 1fr; gap: 12px; }}
+            .catalog-top {{ flex-wrap: wrap; padding: 13px 15px; }}
+            .catalog-body {{ padding: 13px 15px 15px 15px; }}
 
-            /* חלון מדריך: טקסט מלא (כולל שתי שורות בלי שלוש נקודות) + כפתורי הקודם/הבא זה לצד זה */
+            /* חלון מדריך: כפתורי הקודם/הבא זה לצד זה */
             [data-testid="stDialog"] img {{ max-height: 240px !important; }}
             [data-testid="stDialog"] [data-testid="stHorizontalBlock"] {{
                 flex-direction: row !important;
@@ -1207,9 +1304,6 @@ st.markdown(
                 flex: 1 1 0% !important;
                 min-width: 0 !important;
             }}
-        }}
-        @media (prefers-reduced-motion: reduce) {{
-            .winner {{ animation: none; }}
         }}
         </style>
         """
@@ -1357,12 +1451,12 @@ def format_discount(plan) -> str:
 
 def get_fun_purchase(annual_savings: float) -> str:
     if annual_savings <= 0:
-        return "נראה שהתעריף הנוכחי שלך כבר קרוב לאופטימלי ⚡"
+        return "נראה שהתעריף הנוכחי שלך כבר קרוב לאופטימלי"
     if annual_savings < 300:
         cups = math.ceil(annual_savings / COFFEE_PRICE)
         return f"וואו! אתה יכול לקנות עם זה {cups} כוסות קפה ☕"
     if annual_savings < 400:
-        return "וואו! אפשר לקנות עם זה עותק של GTA VI ביום ההשקה 🎮🔥"
+        return "וואו! אפשר לקנות עם זה עותק של GTA VI ביום ההשקה 🎮"
     for limit, destination in FLIGHT_DESTINATIONS:
         if annual_savings < limit:
             return f"וואו! אפשר לטוס עם זה הלוך-חזור ל{destination}"
@@ -1443,9 +1537,23 @@ def show_iec_guide():
         )
 
 
-# --- סרגל עליון: שני כפתורי ניווט + כפתור מצב כהה/בהיר ---
+# --- סרגל עליון ---
 def render_top_nav():
-    home_col, catalog_col, theme_col = st.columns([2.2, 2.2, 1.0], vertical_alignment="center")
+    brand_col, home_col, catalog_col, theme_col = st.columns(
+        [5.4, 1.8, 1.8, 1.0], vertical_alignment="center"
+    )
+    with brand_col:
+        st.markdown(
+            clean_html(
+                f"""
+                <div class="brand-logo">
+                    <span class="brand-icon">{BOLT_SVG}</span>
+                    <span>מחשבון ספקי החשמל</span>
+                </div>
+                """
+            ),
+            unsafe_allow_html=True,
+        )
     with home_col:
         if st.button(
             "חישוב חיסכון",
@@ -1465,9 +1573,15 @@ def render_top_nav():
             st.session_state.page = "catalog"
             st.rerun()
     with theme_col:
-        toggle_icon = "☀️" if st.session_state.dark_mode else "🌙"
+        toggle_icon = "☀" if st.session_state.dark_mode else "☾"
         toggle_help = "מעבר למצב בהיר" if st.session_state.dark_mode else "מעבר למצב כהה"
-        if st.button(toggle_icon, key="nav_theme", type="secondary", help=toggle_help, use_container_width=True):
+        if st.button(
+            toggle_icon,
+            key="nav_theme",
+            type="secondary",
+            help=toggle_help,
+            use_container_width=True,
+        ):
             st.session_state.dark_mode = not st.session_state.dark_mode
             st.rerun()
     st.markdown('<div class="nav-divider"></div>', unsafe_allow_html=True)
@@ -1483,7 +1597,7 @@ def render_top_three(top_3, days_covered: int):
     if best_plan.membership_req:
         req_html = (
             f'<div class="req-note">'
-            f"⚠️ שימו לב: ההנחה הזו מיועדת רק לחברי {html.escape(best_plan.membership_req)}"
+            f"שימו לב: ההנחה מיועדת לחברי {html.escape(best_plan.membership_req)} בלבד"
             f"</div>"
         )
     season = _season_note(best_plan, days_covered)
@@ -1494,7 +1608,7 @@ def render_top_three(top_3, days_covered: int):
             f"""
             <div class="winner">
                 <div>
-                    <span class="w-tag">🏆 מקום 1 • הכי משתלם עבורכם</span>
+                    <span class="w-tag">מקום 1 • הכי משתלם</span>
                     <div class="w-prov">{html.escape(best_plan.provider)}</div>
                     <div class="w-name">{html.escape(best_plan.name)}</div>
                     {req_html}
@@ -1516,7 +1630,7 @@ def render_top_three(top_3, days_covered: int):
         if plan.membership_req:
             extra += (
                 f'<div class="r-extra">'
-                f'<span class="req-tag">⚠️ רק לחברי {html.escape(plan.membership_req)}</span>'
+                f'<span class="req-tag">לחברי {html.escape(plan.membership_req)} בלבד</span>'
                 f"</div>"
             )
         note = _season_note(plan, days_covered)
@@ -1544,7 +1658,22 @@ def render_top_three(top_3, days_covered: int):
         st.markdown(clean_html(f'<div class="runners">{"".join(runners)}</div>'), unsafe_allow_html=True)
 
 
-# --- מפת חום שבועית (נקייה, ללא סימון) ---
+# --- כרטיס כוח הקנייה (שורה אחת בלבד, מעל מפת החום) ---
+def render_fun_purchase_box(best_savings: float):
+    purchase_idea = get_fun_purchase(best_savings)
+    st.markdown(
+        clean_html(
+            f"""
+            <div class="fun-purchase-box">
+                <div class="fun-purchase-text">{purchase_idea}</div>
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+# --- מפת חום שבועית ---
 def render_heatmap(profile):
     values = {key: float(v) for key, v in profile.by_day_hour.items()}
     vmax = max(values.values(), default=0.0) or 1.0
@@ -1567,8 +1696,8 @@ def render_heatmap(profile):
         clean_html(
             f"""
             <div class="panel">
-                <h3>📊 ככה נראה השבוע שלכם</h3>
-                <p class="sub">כל משבצת מייצגת שעה ביום. מ{low_desc} (צריכה נמוכה) ועד צהוב זהוב (שעות שיא הצריכה).</p>
+                <h3>ככה נראה השבוע שלכם</h3>
+                <p class="sub">כל משבצת מייצגת שעה ביום — מ{low_desc} (צריכה נמוכה) ועד צהוב זהוב (שעות השיא).</p>
                 <div class="mobile-scroll-hint">← החליקו לצד לצפייה בכל שעות היממה</div>
                 <div class="hm-scroll">
                     <div class="hm">{"".join(rows)}{axis_row}</div>
@@ -1587,25 +1716,7 @@ def render_heatmap(profile):
     )
 
 
-# --- כרטיס כוח הקנייה ---
-def render_fun_purchase_box(best_savings: float):
-    purchase_idea = get_fun_purchase(best_savings)
-    st.markdown(
-        clean_html(
-            f"""
-            <div class="fun-purchase-box">
-                <div class="fun-purchase-title">
-                    💡 עם חיסכון של ₪{best_savings:,.0f} בשנה (המקום הראשון):
-                </div>
-                <div class="fun-purchase-text">{purchase_idea}</div>
-            </div>
-            """
-        ),
-        unsafe_allow_html=True,
-    )
-
-
-# --- רשימת התוצאות המלאה (ללא עמודת הנחה) ---
+# --- רשימת התוצאות המלאה ---
 def render_ranked_list(all_ranked):
     rows_html = []
     for rank, (savings, plan) in enumerate(all_ranked, start=1):
@@ -1662,7 +1773,7 @@ def render_home_page(plans, settings):
             """
             <div class="hero-box">
                 <h1 class="hero-title">
-                    גלו כמה תוכלו לחסוך <span class="hero-gradient">בחשבון החשמל</span>
+                    כמה אפשר לחסוך <span class="hero-accent">בחשבון החשמל?</span>
                 </h1>
                 <p class="hero-subtitle">
                     העלו את קובץ נתוני הצריכה מחברת החשמל, ובתוך שניות נדרג עבורכם
@@ -1672,7 +1783,7 @@ def render_home_page(plans, settings):
 
             <div class="intro-grid">
                 <div class="intro-card">
-                    <div class="intro-head">💡 למה בכלל לעבור ספק?</div>
+                    <div class="intro-head">למה בכלל לעבור ספק?</div>
                     <p class="intro-body">
                         החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
                         בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
@@ -1680,7 +1791,7 @@ def render_home_page(plans, settings):
                     </p>
                 </div>
                 <div class="intro-card">
-                    <div class="intro-head">⏱️ מה צריך וכמה זמן זה לוקח?</div>
+                    <div class="intro-head">מה צריך וכמה זמן זה לוקח?</div>
                     <p class="intro-body">
                         למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
                         אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
@@ -1688,7 +1799,7 @@ def render_home_page(plans, settings):
                     </p>
                 </div>
                 <div class="intro-card renters">
-                    <div class="intro-head">🔑 שוכרים? גם אתם יכולים לעבור!</div>
+                    <div class="intro-head">שוכרים? גם אתם יכולים לעבור</div>
                     <p class="intro-body">
                         אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
                         יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
@@ -1699,7 +1810,7 @@ def render_home_page(plans, settings):
 
             <div class="intro-mobile">
                 <details class="intro-acc">
-                    <summary><span>💡 למה בכלל לעבור ספק?</span></summary>
+                    <summary><span>למה בכלל לעבור ספק?</span></summary>
                     <p class="intro-acc-body">
                         החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
                         בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
@@ -1707,7 +1818,7 @@ def render_home_page(plans, settings):
                     </p>
                 </details>
                 <details class="intro-acc">
-                    <summary><span>⏱️ מה צריך וכמה זמן זה לוקח?</span></summary>
+                    <summary><span>מה צריך וכמה זמן זה לוקח?</span></summary>
                     <p class="intro-acc-body">
                         למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
                         אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
@@ -1715,7 +1826,7 @@ def render_home_page(plans, settings):
                     </p>
                 </details>
                 <details class="intro-acc renters">
-                    <summary><span>🔑 שוכרים? גם אתם יכולים לעבור!</span></summary>
+                    <summary><span>שוכרים? גם אתם יכולים לעבור</span></summary>
                     <p class="intro-acc-body">
                         אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
                         יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
@@ -1731,7 +1842,7 @@ def render_home_page(plans, settings):
     _, center_col, _ = st.columns([1, 5.5, 1])
     with center_col:
         if st.button(
-            "📘 לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות",
+            "לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות",
             type="tertiary",
             use_container_width=True,
         ):
@@ -1745,14 +1856,13 @@ def render_home_page(plans, settings):
 
         st.markdown(
             clean_html(
-                """
+                f"""
                 <div class="privacy-strip">
-                    <div class="privacy-icon">🔒</div>
+                    <span class="privacy-icon">{LOCK_SVG}</span>
                     <div>
-                        <b>אנחנו שומרים על הפרטיות שלכם:</b>
-                        חוששים להעלות קובץ עם פרטים אישיים? אפשר למחוק לחלוטין את השורות הראשונות מהקובץ
-                        (שם, כתובת ומספר חוזה) לפני ההעלאה — הקוד בנוי להתעלם מהן אוטומטית,
-                        וכמובן אינו שומר את הקובץ או שום פרט אישי שלכם.
+                        <b>שומרים על הפרטיות שלכם:</b>
+                        אפשר למחוק לחלוטין את השורות הראשונות מהקובץ (שם, כתובת ומספר חוזה) לפני ההעלאה —
+                        המערכת מתעלמת מהן אוטומטית, ואינה שומרת את הקובץ או פרטים אישיים.
                     </div>
                 </div>
                 """
@@ -1790,8 +1900,8 @@ def render_home_page(plans, settings):
             clean_html(
                 f"""
                 <div class="res-head">
-                    <h2>🏆 שלושת המסלולים המשתלמים ביותר עבורכם</h2>
-                    <span class="res-meta-pill">מבוסס על ניתוח {profile.days_covered} ימי צריכה בפועל</span>
+                    <h2>שלושת המסלולים המשתלמים ביותר עבורכם</h2>
+                    <span class="res-meta-pill">מבוסס על {profile.days_covered} ימי צריכה בפועל</span>
                 </div>
                 """
             ),
@@ -1799,23 +1909,19 @@ def render_home_page(plans, settings):
         )
 
         render_top_three(top_3, profile.days_covered)
-        render_heatmap(profile)
 
         if top_3:
             render_fun_purchase_box(top_3[0][0])
 
-        # התעריף לקוט"ש למטה — בין כרטיס כוח הקנייה לכפתור הרשימה המלאה
-        upd_str = html.escape(settings.get("last_update", ""))
-        meta_txt = f"תעריף בסיס לחישוב: ₪{settings['price_for_kwh']} לקוט״ש" + (
-            f" • עודכן {upd_str}" if upd_str else ""
-        )
+        render_heatmap(profile)
+
+        # תעריף הבסיס בלבד (ללא תאריך עדכון)
         st.markdown(
             clean_html(
                 f"""
                 <div class="bottom-tariff-wrap">
                     <div class="tariff-pill">
-                        <span class="tariff-dot"></span>
-                        <span>{meta_txt}</span>
+                        תעריף בסיס לחישוב: ₪{settings['price_for_kwh']} לקוט״ש
                     </div>
                 </div>
                 """
@@ -1838,7 +1944,58 @@ def render_home_page(plans, settings):
             render_ranked_list(all_ranked)
 
 
-# --- מסך קטלוג כל התוכניות ---
+# --- טבלת הקטלוג (לתצוגת שורות) ---
+def render_catalog_table(filtered_plans):
+    rows_html = []
+    for plan in filtered_plans:
+        provider = html.escape(plan.provider)
+        name = html.escape(plan.name)
+        discount_txt = html.escape(format_discount(plan))
+        schedule_txt = html.escape(format_schedule_hebrew(plan))
+        req_html = (
+            f'<span class="req-tag">{html.escape(plan.membership_req)}</span>'
+            if plan.membership_req
+            else '<span class="muted-text">ללא</span>'
+        )
+        notes_html = html.escape(plan.notes) if plan.notes else '<span class="muted-text">—</span>'
+
+        rows_html.append(
+            f"""
+            <tr>
+                <td><b>{provider}</b></td>
+                <td>{name}</td>
+                <td class="savings-cell">{discount_txt}</td>
+                <td>{schedule_txt}</td>
+                <td>{req_html}</td>
+                <td>{notes_html}</td>
+            </tr>
+            """
+        )
+
+    table_html = f"""
+    <div class="ranked-wrapper">
+        <div class="mobile-scroll-hint">← החליקו לצד לצפייה בכל העמודות</div>
+        <table class="ranked-table">
+            <thead>
+                <tr>
+                    <th>חברה</th>
+                    <th>שם תוכנית</th>
+                    <th>הנחה</th>
+                    <th>מתי ההנחה תקפה</th>
+                    <th>תנאי חברות</th>
+                    <th>הערות</th>
+                </tr>
+            </thead>
+            <tbody>
+                {"".join(rows_html)}
+            </tbody>
+        </table>
+    </div>
+    """
+    st.markdown(clean_html(table_html), unsafe_allow_html=True)
+
+
+# --- מסך קטלוג כל התוכניות (כרטיסיות / טבלה + סינון חברה ומתגי מועדון) ---
 def render_catalog_page(plans):
     st.markdown(
         clean_html(
@@ -1854,14 +2011,85 @@ def render_catalog_page(plans):
         unsafe_allow_html=True,
     )
 
-    filter_col, _ = st.columns([2.2, 4])
+    filter_col, _, view_cards_col, view_table_col = st.columns(
+        [2.6, 1.4, 1.1, 1.1], vertical_alignment="bottom"
+    )
     with filter_col:
         providers = ["כל החברות"] + sorted({p.provider for p in plans})
         selected_provider = st.selectbox("סינון לפי חברה:", providers)
+    with view_cards_col:
+        if st.button(
+            "כרטיסיות",
+            key="view_cards",
+            type="primary" if st.session_state.catalog_view == "cards" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.catalog_view = "cards"
+            st.rerun()
+    with view_table_col:
+        if st.button(
+            "טבלה",
+            key="view_table",
+            type="primary" if st.session_state.catalog_view == "table" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.catalog_view = "table"
+            st.rerun()
 
-    filtered_plans = (
-        plans if selected_provider == "כל החברות" else [p for p in plans if p.provider == selected_provider]
+    # מתגים דינמיים עבור תנאי חברות (למשל אמישראגז, HOT וכד')
+    memberships = sorted(
+        {p.membership_req.strip() for p in plans if p.membership_req and p.membership_req.strip()}
     )
+    allowed_memberships = set()
+    if memberships:
+        st.markdown(
+            '<div class="filter-section-label">מסלולים בלעדיים ללקוחות קיימים (הפעילו אם אתם חברים):</div>',
+            unsafe_allow_html=True,
+        )
+        toggle_cols = st.columns(min(len(memberships), 4))
+        for idx, member_name in enumerate(memberships):
+            with toggle_cols[idx % len(toggle_cols)]:
+                is_member = st.toggle(
+                    f"חבר/לקוח {member_name}",
+                    key=f"member_toggle_{member_name}",
+                    value=False,
+                )
+                if is_member:
+                    allowed_memberships.add(member_name)
+
+    filtered_plans = [
+        p
+        for p in plans
+        if (selected_provider == "כל החברות" or p.provider == selected_provider)
+        and (
+            not p.membership_req
+            or not p.membership_req.strip()
+            or p.membership_req.strip() in allowed_memberships
+        )
+    ]
+
+    st.markdown(
+        f'<div class="catalog-count">מציג {len(filtered_plans)} מתוך {len(plans)} מסלולים</div>',
+        unsafe_allow_html=True,
+    )
+
+    if not filtered_plans:
+        st.markdown(
+            clean_html(
+                """
+                <div class="catalog-empty">
+                    לא נמצאו תוכניות תואמות לסינון הנוכחי. אם מדובר במסלול בלעדי ללקוחות מועדון,
+                    הפעילו את המתג המתאים למעלה.
+                </div>
+                """
+            ),
+            unsafe_allow_html=True,
+        )
+        return
+
+    if st.session_state.catalog_view == "table":
+        render_catalog_table(filtered_plans)
+        return
 
     cards_html = []
     for plan in filtered_plans:
@@ -1871,12 +2099,12 @@ def render_catalog_page(plans):
         schedule_txt = html.escape(format_schedule_hebrew(plan))
 
         req_html = (
-            f'<div><span class="req-tag">⚠️ רק לחברי {html.escape(plan.membership_req)}</span></div>'
+            f'<div><span class="req-tag">לחברי {html.escape(plan.membership_req)} בלבד</span></div>'
             if plan.membership_req
             else ""
         )
         notes_html = (
-            f'<div class="catalog-notes">📝 {html.escape(plan.notes)}</div>'
+            f'<div class="catalog-notes">{html.escape(plan.notes)}</div>'
             if plan.notes
             else ""
         )
@@ -1892,7 +2120,7 @@ def render_catalog_page(plans):
                     <div class="discount-badge">{discount_txt}</div>
                 </div>
                 <div class="catalog-body">
-                    <div class="schedule-row">🕒 <b>מתי ההנחה תקפה:</b> {schedule_txt}</div>
+                    <div class="schedule-row"><b>מתי ההנחה תקפה:</b> {schedule_txt}</div>
                     {req_html}
                     {notes_html}
                 </div>
