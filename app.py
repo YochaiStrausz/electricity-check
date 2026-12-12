@@ -139,65 +139,60 @@ def clean_html(raw: str) -> str:
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
-# --- פלטת צבעים מדורגת לפי אזורים (תכלת במצב בהיר, כחול כהה במצב חשוך) ---
+# --- פלטת צבעים: מקטעים מלאים מקצה לקצה במצב יום, רקע אחיד במצב כהה ---
 IS_DARK = st.session_state.dark_mode
 
 if IS_DARK:
     THEME = {
-        "bg": "#07101f",
-        # צבעי רקע וגבול נפרדים לכל אזור בעמוד
-        "zone_nav_bg": "#0e1d36",
-        "zone_nav_border": "#1e365c",
-        "zone_hero_bg": "#0b172b",
-        "zone_hero_border": "#192d4d",
-        "zone_results_bg": "#10223d",
-        "zone_results_border": "#223f69",
-        "zone_table_bg": "#0c192e",
-        "zone_table_border": "#1b3154",
-        "zone_cat_filter_bg": "#0e1e38",
-        "zone_cat_filter_border": "#203a63",
-        "zone_cat_results_bg": "#0a1527",
-        "zone_cat_results_border": "#192d4d",
-        # טקסט ומשטחי חלונות בניגודיות ברורה מול האזור
+        "bg": "#0b1120",
+        "zone_nav_bg": "transparent",
+        "zone_hero_bg": "transparent",
+        "zone_results_bg": "transparent",
+        "zone_table_bg": "transparent",
+        "zone_cat_filter_bg": "transparent",
+        "zone_cat_results_bg": "transparent",
+        "nav_border_bottom": "1px solid #263754",
         "text": "#f1f5f9",
         "text_body": "#cbd5e1",
         "text_muted": "#94a3b8",
-        "surface": "#152642",
-        "surface_elevated": "#192e4f",
-        "surface_soft": "#101f36",
-        "border": "#2d4973",
-        "border_strong": "#3e6296",
-        "card_shadow": "0 4px 14px rgba(0, 0, 0, 0.34)",
-        # כפתורים (כולל כפתור לילה כהה)
+        "hero_accent": "#38bdf8",
+        "res_heading_color": "#f1f5f9",
+        "cat_count_color": "#94a3b8",
+        "surface": "#131f35",
+        "surface_soft": "#1b2a46",
+        "border": "#263754",
+        "border_strong": "#3b527a",
+        "card_shadow": "0 6px 18px rgba(0, 0, 0, 0.36)",
         "accent": "#2563eb",
         "accent_hover": "#1d4ed8",
-        "accent_text": "#60a5fa",
-        "btn_sec_bg": "#11213a",
-        "btn_sec_hover": "#192f52",
-        "btn_sec_border": "#2b466e",
+        "btn_sec_bg": "#131f35",
+        "btn_sec_hover": "#1b2a46",
+        "btn_sec_border": "#334155",
         "guide_btn_bg": "#163054",
         "guide_btn_hover": "#1d3d69",
         "guide_btn_border": "#38bdf8",
         "guide_btn_text": "#e0f2fe",
-        # רכיבים ייחודיים
-        "renters_bg": "#102b32",
-        "renters_border": "#1e5c63",
+        "upload_btn_bg": "#2563eb",
+        "upload_btn_hover": "#1d4ed8",
+        "upload_btn_text": "#ffffff",
+        "renters_bg": "#0f292e",
+        "renters_border": "#115e59",
         "renters_accent": "#2dd4bf",
-        "dropzone_bg": "#142540",
-        "dropzone_border": "#3b82f6",
+        "dropzone_bg": "#131f35",
+        "dropzone_border": "#38bdf8",
         "savings_green": "#34d399",
         "hm_scale_grad": "linear-gradient(270deg, #1e293b 0%, #1d4ed8 28%, #14b8a6 55%, #facc15 80%, #f5b800 100%)",
-        "winner_bg": "#1a3866",
-        "winner_border": "#3b82f6",
-        "fun_box_bg": "#162d4f",
+        "winner_bg": "#173157",
+        "winner_border": "#38bdf8",
+        "fun_box_bg": "#152845",
         "fun_box_border": "#2f5385",
         "fun_box_accent": "#38bdf8",
         "fun_box_text": "#f1f5f9",
-        "table_hover": "#1c3254",
-        "table_row_border": "#253c61",
-        "mobile_row_border": "#4a6c9e",
-        "mobile_col_border": "#233859",
-        "rank_pill_bg": "#1d3357",
+        "table_hover": "#1b2a46",
+        "table_row_border": "#1e2e4a",
+        "mobile_row_border": "#475c7a",
+        "mobile_col_border": "#243654",
+        "rank_pill_bg": "#1e2e4a",
         "rank_pill_text": "#cbd5e1",
         "rank_1_bg": "#1d4ed8",
         "rank_1_text": "#eff6ff",
@@ -206,105 +201,132 @@ if IS_DARK:
         "rank_3_bg": "#134242",
         "rank_3_text": "#5eead4",
         "req_bg": "#2e2410",
-        "req_text": "#fcd34d",
-        "req_border": "#92400e",
-        "cat_top_bg": "#091629",
-        "cat_card_border": "#335382",
-        "schedule_bg": "#0e1d33",
-        "schedule_border": "#274166",
+        "req_text": "#fde68a",
+        "req_border": "#d97706",
+        "cat_top_bg": "#0d2240",
+        "cat_card_border": "#334b70",
+        "schedule_bg": "#0f172a",
+        "schedule_border": "#263754",
         "schedule_accent": "#38bdf8",
         "r_rank_2_bg": "#183e66",
         "r_rank_2_text": "#7dd3fc",
         "r_rank_3_bg": "#134242",
         "r_rank_3_text": "#5eead4",
-        "dialog_bg": "#0f1e36",
+        "dialog_bg": "#0f172a",
+        "cb_bg": "#131f35",
+        "cb_border": "#38bdf8",
+        "cb_checked_bg": "#2563eb",
+        "cb_checked_border": "#60a5fa",
+        "cb_x_color": "#ffffff",
     }
 else:
     THEME = {
-        "bg": "#e4f0fb",
-        # גווני תכלת שונים וברורים לכל אזור באתר
-        "zone_nav_bg": "#cde2f7",
-        "zone_nav_border": "#a7cae9",
-        "zone_hero_bg": "#edf5fc",
-        "zone_hero_border": "#c6ddf2",
-        "zone_results_bg": "#d7e9fa",
-        "zone_results_border": "#aed0ee",
-        "zone_table_bg": "#e2effb",
-        "zone_table_border": "#b9d6f0",
-        "zone_cat_filter_bg": "#d5e8fa",
-        "zone_cat_filter_border": "#adcdec",
-        "zone_cat_results_bg": "#edf5fc",
-        "zone_cat_results_border": "#c6ddf2",
-        # טקסט ומשטחי חלונות בניגודיות גבוהה והפרדה ברורה
-        "text": "#0f2942",
-        "text_body": "#2c4966",
-        "text_muted": "#58728c",
+        "bg": "#90E0EF",
+        # פלטת 4 אזורי היום מקצה לקצה
+        "zone_nav_bg": "#CAF0F8",
+        "zone_hero_bg": "#90E0EF",
+        "zone_results_bg": "#00B4D8",
+        "zone_table_bg": "#0077B6",
+        "zone_cat_filter_bg": "#90E0EF",
+        "zone_cat_results_bg": "#00B4D8",
+        "nav_border_bottom": "none",
+        # טקסט ומשטחים מותאמים לניגודיות גבוהה על כל אחד מהגוונים
+        "text": "#03045E",
+        "text_body": "#0a2a4a",
+        "text_muted": "#1f4e78",
+        "hero_accent": "#005f99",
+        "res_heading_color": "#03045E",
+        "cat_count_color": "#03045E",
         "surface": "#ffffff",
-        "surface_elevated": "#ffffff",
-        "surface_soft": "#f5f9fd",
-        "border": "#a8c6e3",
-        "border_strong": "#86afd6",
-        "card_shadow": "0 3px 10px rgba(15, 41, 66, 0.08)",
-        # כפתורים
-        "accent": "#1d4ed8",
-        "accent_hover": "#1e40af",
-        "accent_text": "#1d4ed8",
+        "surface_soft": "#f1f9fc",
+        "border": "#7ac8de",
+        "border_strong": "#0077B6",
+        "card_shadow": "0 6px 18px rgba(3, 4, 94, 0.12)",
+        "accent": "#0077B6",
+        "accent_hover": "#023e8a",
         "btn_sec_bg": "#ffffff",
-        "btn_sec_hover": "#f0f7fe",
-        "btn_sec_border": "#90b7dc",
-        "guide_btn_bg": "#d8e9fc",
-        "guide_btn_hover": "#c5dffb",
-        "guide_btn_border": "#1d4ed8",
-        "guide_btn_text": "#0f2942",
-        # רכיבים ייחודיים
+        "btn_sec_hover": "#eef9fc",
+        "btn_sec_border": "#66bed6",
+        "guide_btn_bg": "#023e8a",
+        "guide_btn_hover": "#03045E",
+        "guide_btn_border": "#023e8a",
+        "guide_btn_text": "#ffffff",
+        "upload_btn_bg": "#CAF0F8",
+        "upload_btn_hover": "#90E0EF",
+        "upload_btn_text": "#03045E",
         "renters_bg": "#f2fbf9",
-        "renters_border": "#8fd4cb",
+        "renters_border": "#2a9d8f",
         "renters_accent": "#0f766e",
         "dropzone_bg": "#ffffff",
-        "dropzone_border": "#4c89d4",
+        "dropzone_border": "#0077B6",
         "savings_green": "#047857",
         "hm_scale_grad": "linear-gradient(270deg, #ebf5ff 0%, #93c5fd 28%, #5eead4 55%, #fde047 80%, #f5b800 100%)",
-        "winner_bg": "#0f2942",
-        "winner_border": "#0f2942",
+        "winner_bg": "#03045E",
+        "winner_border": "#03045E",
         "fun_box_bg": "#ffffff",
-        "fun_box_border": "#96bde3",
-        "fun_box_accent": "#1d4ed8",
-        "fun_box_text": "#0f2942",
-        "table_hover": "#f2f8fe",
-        "table_row_border": "#dce8f4",
-        "mobile_row_border": "#7fa3c7",
-        "mobile_col_border": "#d6e4f2",
-        "rank_pill_bg": "#e8f1fa",
-        "rank_pill_text": "#2c4966",
+        "fun_box_border": "#023e8a",
+        "fun_box_accent": "#03045E",
+        "fun_box_text": "#03045E",
+        "table_hover": "#eef8fc",
+        "table_row_border": "#d9ecf4",
+        "mobile_row_border": "#5b8fb9",
+        "mobile_col_border": "#d6e9f2",
+        "rank_pill_bg": "#e6f4f9",
+        "rank_pill_text": "#0a2a4a",
         "rank_1_bg": "#dbeafe",
-        "rank_1_text": "#1e40af",
+        "rank_1_text": "#03045E",
         "rank_2_bg": "#e0f2fe",
-        "rank_2_text": "#0369a1",
+        "rank_2_text": "#0077B6",
         "rank_3_bg": "#d5f5ef",
         "rank_3_text": "#0f766e",
         "req_bg": "#fef9e7",
         "req_text": "#8a5a00",
         "req_border": "#e0ba4c",
-        "cat_top_bg": "#0f2942",
-        "cat_card_border": "#8db3d9",
-        "schedule_bg": "#f3f8fd",
-        "schedule_border": "#c9ddf0",
-        "schedule_accent": "#1d4ed8",
+        "cat_top_bg": "#03045E",
+        "cat_card_border": "#0077B6",
+        "schedule_bg": "#eef8fc",
+        "schedule_border": "#bde0ee",
+        "schedule_accent": "#0077B6",
         "r_rank_2_bg": "#e0f2fe",
-        "r_rank_2_text": "#0369a1",
+        "r_rank_2_text": "#0077B6",
         "r_rank_3_bg": "#d5f5ef",
         "r_rank_3_text": "#0f766e",
         "dialog_bg": "#ffffff",
+        "cb_bg": "#ffffff",
+        "cb_border": "#023e8a",
+        "cb_checked_bg": "#0077B6",
+        "cb_checked_border": "#03045E",
+        "cb_x_color": "#ffffff",
     }
 
-# --- עיצוב: Suez One לכותרות + Assistant לטקסט + אזורי צבע מופרדים + RTL מלא ---
+# המשך חלק של צבע התחתית של המסך במצב בהיר (אם העמוד קצר מגובה החלון)
+LIGHT_PAGE_BG_CSS = (
+    ""
+    if IS_DARK
+    else """
+        .stApp:has(.zone-hero),
+        [data-testid="stAppViewContainer"]:has(.zone-hero) {
+            background-color: #90E0EF;
+        }
+        .stApp:has(.zone-table),
+        [data-testid="stAppViewContainer"]:has(.zone-table) {
+            background-color: #0077B6;
+        }
+        .stApp:has(.zone-cat-results),
+        [data-testid="stAppViewContainer"]:has(.zone-cat-results) {
+            background-color: #00B4D8;
+        }
+    """
+)
+
+# --- עיצוב מלא: Suez One לכותרות + Assistant לטקסט + מקטעי רקע מלאים במצב יום ---
 st.markdown(
     clean_html(
         f"""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Suez+One&display=swap');
 
-        /* --- הסתרת מרווח מיותר מעוגני האזורים ותגית ה-style --- */
+        /* --- הסתרת עוגני האזורים ותגיות הסטייל מזרימת ה-Flexbox --- */
         [data-testid="stElementContainer"]:has(.zone-marker),
         .element-container:has(.zone-marker),
         [data-testid="stElementContainer"]:has(style),
@@ -372,17 +394,35 @@ st.markdown(
         [data-testid="stWidgetLabel"] p,
         [data-testid="stCheckbox"] p {{
             color: {THEME["text"]} !important;
-            font-weight: 600 !important;
-            font-size: 0.96rem !important;
+            font-weight: 700 !important;
+            font-size: 0.98rem !important;
         }}
         .stApp, [data-testid="stAppViewContainer"] {{
             background-color: {THEME["bg"]};
+            overflow-x: hidden !important;
         }}
-        .block-container {{
-            max-width: 1060px !important;
-            padding-top: 0.5rem !important;
-            padding-bottom: 3.5rem !important;
-            margin: 0 auto !important;
+        {LIGHT_PAGE_BG_CSS}
+
+        /* --- פריסה מלאה מקצה לקצה ללא שוליים חיצוניים בין אזורים --- */
+        .block-container,
+        [data-testid="stMainBlockContainer"] {{
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .block-container > [data-testid="stVerticalBlock"],
+        .block-container > div > [data-testid="stVerticalBlock"],
+        [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"],
+        [data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] {{
+            gap: 0 !important;
+        }}
+        [data-testid="stLayoutWrapper"]:has(.zone-marker),
+        [data-testid="stVerticalBlockBorderWrapper"]:has(.zone-marker) {{
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            border: none !important;
         }}
         [data-testid="stHorizontalBlock"] {{
             direction: rtl !important;
@@ -392,62 +432,80 @@ st.markdown(
             height: 0;
         }}
 
-        /* --- אזורי צבע מובחנים באתר --- */
+        /* --- אזורי הצבע הרצופים לרוחב כל האתר --- */
         [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav),
         [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) {{
+            width: 100% !important;
+            box-sizing: border-box !important;
             background: {THEME["zone_nav_bg"]};
-            border: 1px solid {THEME["zone_nav_border"]};
-            border-radius: 14px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
+            border-bottom: {THEME["nav_border_bottom"]};
+            padding-top: 12px !important;
+            padding-bottom: 12px !important;
+            padding-left: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            padding-right: max(1.25rem, calc((100% - 1040px) / 2)) !important;
             gap: 0 !important;
         }}
         [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-hero),
         [data-testid="stVerticalBlock"]:has(> .element-container .zone-hero) {{
+            width: 100% !important;
+            box-sizing: border-box !important;
             background: {THEME["zone_hero_bg"]};
-            border: 1px solid {THEME["zone_hero_border"]};
-            border-radius: 16px;
-            padding: 24px 26px 26px 26px;
-            margin-bottom: 18px;
+            padding-top: 26px !important;
+            padding-bottom: 36px !important;
+            padding-left: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            padding-right: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            gap: 0.9rem !important;
         }}
         [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-results),
         [data-testid="stVerticalBlock"]:has(> .element-container .zone-results) {{
+            width: 100% !important;
+            box-sizing: border-box !important;
             background: {THEME["zone_results_bg"]};
-            border: 1px solid {THEME["zone_results_border"]};
-            border-radius: 16px;
-            padding: 24px 26px 26px 26px;
-            margin-bottom: 18px;
+            padding-top: 32px !important;
+            padding-bottom: 36px !important;
+            padding-left: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            padding-right: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            gap: 0.9rem !important;
         }}
         [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-table),
         [data-testid="stVerticalBlock"]:has(> .element-container .zone-table) {{
+            width: 100% !important;
+            box-sizing: border-box !important;
             background: {THEME["zone_table_bg"]};
-            border: 1px solid {THEME["zone_table_border"]};
-            border-radius: 16px;
-            padding: 20px 26px 24px 26px;
-            margin-bottom: 18px;
+            padding-top: 28px !important;
+            padding-bottom: 48px !important;
+            padding-left: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            padding-right: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            gap: 0.9rem !important;
         }}
         [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-filter),
         [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-filter) {{
+            width: 100% !important;
+            box-sizing: border-box !important;
             background: {THEME["zone_cat_filter_bg"]};
-            border: 1px solid {THEME["zone_cat_filter_border"]};
-            border-radius: 16px;
-            padding: 22px 26px;
-            margin-bottom: 18px;
+            padding-top: 26px !important;
+            padding-bottom: 26px !important;
+            padding-left: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            padding-right: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            gap: 0.85rem !important;
         }}
         [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-results),
         [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-results) {{
+            width: 100% !important;
+            box-sizing: border-box !important;
             background: {THEME["zone_cat_results_bg"]};
-            border: 1px solid {THEME["zone_cat_results_border"]};
-            border-radius: 16px;
-            padding: 20px 26px 26px 26px;
-            margin-bottom: 18px;
+            padding-top: 24px !important;
+            padding-bottom: 48px !important;
+            padding-left: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            padding-right: max(1.25rem, calc((100% - 1040px) / 2)) !important;
+            gap: 0.85rem !important;
         }}
 
         /* --- כפתורים של Streamlit --- */
         .stButton > button {{
             border-radius: 10px !important;
             font-weight: 700 !important;
-            font-size: 0.96rem !important;
+            font-size: 0.98rem !important;
             padding: 0.48rem 1rem !important;
             transition: background-color 0.15s ease, border-color 0.15s ease !important;
             height: auto !important;
@@ -521,16 +579,55 @@ st.markdown(
             background: {THEME["guide_btn_hover"]} !important;
         }}
 
-        /* --- תיקון מתגי Toggle ב-RTL: העיגול נשאר בתוך המסילה וזז מימין לשמאל --- */
-        [data-testid="stCheckbox"] [data-baseweb="checkbox"] {{
+        /* --- ריבוע לחיץ עם X בפנים לכפתורי חברות מועדון (st.checkbox) --- */
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"] {{
             direction: rtl !important;
+            display: inline-flex !important;
             align-items: center !important;
             gap: 10px !important;
+            cursor: pointer !important;
+            padding: 6px 12px !important;
+            background: {THEME["surface"]} !important;
+            border: 1.5px solid {THEME["border"]} !important;
+            border-radius: 10px !important;
+            box-shadow: 0 2px 6px rgba(3, 4, 94, 0.08) !important;
+            transition: border-color 0.15s ease !important;
         }}
-        [data-testid="stCheckbox"] [data-baseweb="checkbox"] > div:not(:has(p)):not(:has([data-testid="stWidgetLabel"])) {{
-            direction: ltr !important;
-            transform: scaleX(-1) !important;
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"]:hover {{
+            border-color: {THEME["cb_border"]} !important;
+        }}
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > span:first-of-type {{
+            width: 22px !important;
+            height: 22px !important;
+            min-width: 22px !important;
+            min-height: 22px !important;
+            border-radius: 5px !important;
+            background-color: {THEME["cb_bg"]} !important;
+            background-image: none !important;
+            border: 2px solid {THEME["cb_border"]} !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+            box-shadow: none !important;
             flex-shrink: 0 !important;
+            margin: 0 !important;
+        }}
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > span:first-of-type svg {{
+            display: none !important;
+        }}
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type {{
+            background-color: {THEME["cb_checked_bg"]} !important;
+            background-image: none !important;
+            border-color: {THEME["cb_checked_border"]} !important;
+        }}
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type::after {{
+            content: "✕" !important;
+            color: {THEME["cb_x_color"]} !important;
+            font-family: 'Assistant', sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
         }}
 
         /* --- Selectbox --- */
@@ -571,11 +668,11 @@ st.markdown(
             text-align: center !important;
         }}
         .hero-accent {{
-            color: {THEME["accent_text"]};
+            color: {THEME["hero_accent"]};
         }}
         .hero-subtitle {{
             font-size: 1.1rem;
-            font-weight: 500;
+            font-weight: 600;
             color: {THEME["text_body"]};
             line-height: 1.6;
             margin: 0 auto;
@@ -669,7 +766,7 @@ st.markdown(
             margin: 0;
         }}
 
-        /* --- אזור העלאת הקובץ --- */
+        /* --- אזור העלאת הקובץ וכפתור Upload --- */
         [data-testid="stFileUploader"] label {{ display: none !important; }}
         [data-testid="stFileUploaderDropzone"] {{
             background: {THEME["dropzone_bg"]} !important;
@@ -687,15 +784,24 @@ st.markdown(
             color: {THEME["text_body"]} !important;
         }}
         [data-testid="stFileUploaderDropzone"]:hover {{
-            border-color: {THEME["accent"]} !important;
+            border-color: {THEME["accent_hover"]} !important;
         }}
         [data-testid="stFileUploaderDropzone"] button {{
-            background: {THEME["accent"]} !important;
-            color: #ffffff !important;
-            border: none !important;
+            background: {THEME["upload_btn_bg"]} !important;
+            color: {THEME["upload_btn_text"]} !important;
+            border: 1.5px solid {THEME["dropzone_border"]} !important;
             border-radius: 8px !important;
             font-weight: 700 !important;
             padding: 0.45rem 1.15rem !important;
+            transition: background-color 0.15s ease !important;
+        }}
+        [data-testid="stFileUploaderDropzone"] button *,
+        [data-testid="stFileUploaderDropzone"] button span,
+        [data-testid="stFileUploaderDropzone"] button svg {{
+            color: {THEME["upload_btn_text"]} !important;
+        }}
+        [data-testid="stFileUploaderDropzone"] button:hover {{
+            background: {THEME["upload_btn_hover"]} !important;
         }}
 
         /* --- רצועת הפרטיות --- */
@@ -717,7 +823,7 @@ st.markdown(
         }}
         .privacy-strip b {{ color: {THEME["text"]}; font-weight: 700; }}
         .privacy-icon {{
-            color: {THEME["accent_text"]};
+            color: {THEME["accent"]};
             margin-top: 2px;
             flex-shrink: 0;
             display: inline-flex;
@@ -733,16 +839,16 @@ st.markdown(
             flex-wrap: wrap;
         }}
         .res-head h2 {{
-            font-size: 1.7rem;
-            color: {THEME["text"]};
+            font-size: 1.72rem;
+            color: {THEME["res_heading_color"]};
             margin: 0;
         }}
         .res-meta-pill {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            color: {THEME["text_body"]};
+            border: 1.5px solid {THEME["border_strong"]};
+            color: {THEME["text"]};
             font-size: 0.88rem;
-            font-weight: 600;
+            font-weight: 700;
             padding: 4px 12px;
             border-radius: 8px;
         }}
@@ -824,7 +930,7 @@ st.markdown(
         }}
         .runner {{
             background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
+            border: 1.5px solid {THEME["border_strong"]};
             border-radius: 12px;
             padding: 18px 20px;
             display: flex;
@@ -873,7 +979,7 @@ st.markdown(
             margin: 16px 0 0 0;
             background: {THEME["fun_box_bg"]};
             border: 1.5px solid {THEME["fun_box_border"]};
-            border-right: 4px solid {THEME["fun_box_accent"]};
+            border-right: 5px solid {THEME["fun_box_accent"]};
             border-radius: 12px;
             padding: 15px 20px;
             box-shadow: {THEME["card_shadow"]};
@@ -890,7 +996,7 @@ st.markdown(
         /* --- מפת חום שבועית --- */
         .panel {{
             background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
+            border: 1.5px solid {THEME["border_strong"]};
             border-radius: 14px;
             padding: 22px 24px;
             margin-top: 16px;
@@ -977,8 +1083,8 @@ st.markdown(
             border: 1.5px solid {THEME["border"]};
             border-radius: 10px;
             padding: 7px 16px;
-            font-size: 0.92rem;
-            font-weight: 600;
+            font-size: 0.94rem;
+            font-weight: 700;
             color: {THEME["text"]};
             box-shadow: {THEME["card_shadow"]};
             font-variant-numeric: tabular-nums;
@@ -990,7 +1096,7 @@ st.markdown(
             border-radius: 12px;
             padding: 6px 18px 12px 18px;
             margin-top: 14px;
-            border: 1.5px solid {THEME["border"]};
+            border: 1.5px solid {THEME["border_strong"]};
             box-shadow: {THEME["card_shadow"]};
             overflow-x: auto;
             direction: rtl;
@@ -1067,33 +1173,36 @@ st.markdown(
         }}
         .catalog-subtitle {{
             font-size: 1.04rem;
+            font-weight: 600;
             color: {THEME["text_body"]};
             margin: 0;
             text-align: right !important;
         }}
         .filter-section-label {{
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: {THEME["text"]};
             margin: 8px 0 4px 0;
             text-align: right !important;
         }}
         .catalog-count {{
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: {THEME["text_muted"]};
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: {THEME["cat_count_color"]};
             margin: 0 0 8px 0;
             text-align: right !important;
         }}
         .catalog-empty {{
             background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
+            border: 1.5px solid {THEME["border_strong"]};
             border-radius: 12px;
             padding: 24px 20px;
             margin-top: 8px;
             text-align: center;
-            color: {THEME["text_body"]};
-            font-size: 0.98rem;
+            color: {THEME["text"]};
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: {THEME["card_shadow"]};
         }}
         .catalog-grid {{
             display: grid;
@@ -1137,7 +1246,7 @@ st.markdown(
         }}
         .discount-badge {{
             background: #facc15;
-            color: #0f2942;
+            color: #03045E;
             font-weight: 800;
             font-size: 0.82rem;
             padding: 3px 9px;
@@ -1210,19 +1319,9 @@ st.markdown(
 
         /* --- מובייל בלבד (לא משפיע על מסך מחשב) --- */
         @media (max-width: 720px) {{
-            .stApp, [data-testid="stAppViewContainer"] {{
-                overflow-x: hidden !important;
-            }}
-            .block-container {{
-                padding: 0.45rem 0.65rem 2.8rem 0.65rem !important;
-            }}
-
-            /* ריווח אזורים מותאם למובייל */
             [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav),
             [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) {{
-                padding: 8px 10px;
-                margin-bottom: 10px;
-                border-radius: 12px;
+                padding: 10px 14px !important;
             }}
             [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-hero),
             [data-testid="stVerticalBlock"]:has(> .element-container .zone-hero),
@@ -1234,9 +1333,7 @@ st.markdown(
             [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-filter),
             [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-results),
             [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-results) {{
-                padding: 15px 12px;
-                margin-bottom: 12px;
-                border-radius: 14px;
+                padding: 18px 14px 24px 14px !important;
             }}
 
             /* סרגל עליון במובייל: 3 הכפתורים בשורה אחת (ממוקד אך ורק ל-zone-nav) */
@@ -1571,6 +1668,13 @@ def get_fun_purchase(annual_savings: float) -> str:
     return f"וואו! אפשר לטוס עם זה הלוך-חזור ל{FLIGHT_DESTINATIONS[-1][1]}"
 
 
+def _clean_membership(val) -> str:
+    if not val:
+        return ""
+    s = str(val).strip()
+    return "" if s.lower() == "nan" else s
+
+
 def _heatmap_color(ratio: float) -> str:
     stops = HEATMAP_STOPS_DARK if IS_DARK else HEATMAP_STOPS_LIGHT
     r = max(0.0, min(1.0, ratio))
@@ -1645,7 +1749,7 @@ def show_iec_guide():
         )
 
 
-# --- אזור 1: סרגל ניווט עליון (ללא הכותרת "מחשבון ספקי החשמל") ---
+# --- אזור 1 (#CAF0F8 במצב יום): סרגל ניווט עליון ---
 def render_top_nav():
     with st.container():
         st.markdown('<div class="zone-marker zone-nav"></div>', unsafe_allow_html=True)
@@ -1671,8 +1775,9 @@ def render_top_nav():
                 st.session_state.page = "catalog"
                 st.rerun()
         with theme_col:
-            toggle_icon = "☀️" if st.session_state.dark_mode else "🌙"
-            toggle_help = "מעבר למצב בהיר" if st.session_state.dark_mode else "מעבר למצב כהה"
+            # במצב לילה: כפתור חשוך עם ירח; במצב יום: כפתור מואר עם שמש
+            toggle_icon = "🌙" if st.session_state.dark_mode else "☀️"
+            toggle_help = "מצב לילה (לחצו למעבר למצב יום)" if st.session_state.dark_mode else "מצב יום (לחצו למעבר למצב לילה)"
             if st.button(
                 toggle_icon,
                 key="nav_theme",
@@ -1690,13 +1795,12 @@ def render_top_three(top_3, days_covered: int):
         return
 
     best_savings, best_plan = top_3[0]
-    req_html = ""
-    if best_plan.membership_req:
-        req_html = (
-            f'<div class="req-note">'
-            f"שימו לב: ההנחה מיועדת לחברי {html.escape(best_plan.membership_req)} בלבד"
-            f"</div>"
-        )
+    req_str = _clean_membership(best_plan.membership_req)
+    req_html = (
+        f'<div class="req-note">שימו לב: ההנחה מיועדת לחברי {html.escape(req_str)} בלבד</div>'
+        if req_str
+        else ""
+    )
     season = _season_note(best_plan, days_covered)
     season_html = f'<div class="season-note">{season}</div>' if season else ""
 
@@ -1724,10 +1828,11 @@ def render_top_three(top_3, days_covered: int):
     runners = []
     for rank, (savings, plan) in enumerate(top_3[1:], start=2):
         extra = ""
-        if plan.membership_req:
+        plan_req = _clean_membership(plan.membership_req)
+        if plan_req:
             extra += (
                 f'<div class="r-extra">'
-                f'<span class="req-tag">לחברי {html.escape(plan.membership_req)} בלבד</span>'
+                f'<span class="req-tag">לחברי {html.escape(plan_req)} בלבד</span>'
                 f"</div>"
             )
         note = _season_note(plan, days_covered)
@@ -1820,9 +1925,10 @@ def render_ranked_list(all_ranked):
         pill_cls = f"rank-pill rank-pill-{rank}" if rank <= 3 else "rank-pill"
         provider = html.escape(plan.provider)
         name = html.escape(plan.name)
+        req_str = _clean_membership(plan.membership_req)
         req_html = (
-            f'<span class="req-tag">{html.escape(plan.membership_req)}</span>'
-            if plan.membership_req
+            f'<span class="req-tag">{html.escape(req_str)}</span>'
+            if req_str
             else '<span class="muted-text">ללא</span>'
         )
         notes_html = html.escape(plan.notes) if plan.notes else '<span class="muted-text">—</span>'
@@ -1865,7 +1971,7 @@ def render_ranked_list(all_ranked):
 
 # --- מסך ראשי ---
 def render_home_page(plans, settings):
-    # אזור 2: מידע והעלאת הקובץ
+    # אזור 2 (#90E0EF במצב יום): כותרת, מידע והעלאת הקובץ
     with st.container():
         st.markdown('<div class="zone-marker zone-hero"></div>', unsafe_allow_html=True)
         st.markdown(
@@ -1997,7 +2103,7 @@ def render_home_page(plans, settings):
         profile = st.session_state.profile
         top_3 = all_ranked[:3]
 
-        # אזור 3: 3 המקומות הראשונים + כוח קנייה + Heatmap
+        # אזור 3 (#00B4D8 במצב יום): 3 המקומות הראשונים + כוח קנייה + Heatmap
         with st.container():
             st.markdown('<div class="zone-marker zone-results"></div>', unsafe_allow_html=True)
             st.markdown(
@@ -2019,7 +2125,7 @@ def render_home_page(plans, settings):
 
             render_heatmap(profile)
 
-        # אזור 4: תעריף + כפתור וטבלת כל המסלולים לפי הנחה
+        # אזור 4 (#0077B6 במצב יום): תעריף + כפתור וטבלת כל המסלולים לפי הנחה
         with st.container():
             st.markdown('<div class="zone-marker zone-table"></div>', unsafe_allow_html=True)
             st.markdown(
@@ -2058,9 +2164,10 @@ def render_catalog_table(filtered_plans):
         name = html.escape(plan.name)
         discount_txt = html.escape(format_discount(plan))
         schedule_txt = html.escape(format_schedule_hebrew(plan))
+        req_str = _clean_membership(plan.membership_req)
         req_html = (
-            f'<span class="req-tag">{html.escape(plan.membership_req)}</span>'
-            if plan.membership_req
+            f'<span class="req-tag">{html.escape(req_str)}</span>'
+            if req_str
             else '<span class="muted-text">ללא</span>'
         )
         notes_html = html.escape(plan.notes) if plan.notes else '<span class="muted-text">—</span>'
@@ -2101,9 +2208,8 @@ def render_catalog_table(filtered_plans):
     st.markdown(clean_html(table_html), unsafe_allow_html=True)
 
 
-# --- מסך קטלוג כל התוכניות (אזור סינון/מיון + אזור תוצאות) ---
+# --- מסך קטלוג כל התוכניות (אזור 2 #90E0EF + אזור 3 #00B4D8 במצב יום) ---
 def render_catalog_page(plans):
-    # אזור 2 בקטלוג: כותרת + סינון ומיון + מתגי חברות מועדון
     with st.container():
         st.markdown('<div class="zone-marker zone-cat-filter"></div>', unsafe_allow_html=True)
         st.markdown(
@@ -2146,20 +2252,20 @@ def render_catalog_page(plans):
                 st.rerun()
 
         memberships = sorted(
-            {p.membership_req.strip() for p in plans if p.membership_req and p.membership_req.strip()}
+            {_clean_membership(p.membership_req) for p in plans if _clean_membership(p.membership_req)}
         )
         allowed_memberships = set()
         if memberships:
             st.markdown(
-                '<div class="filter-section-label">מסלולים בלעדיים ללקוחות קיימים (הפעילו אם אתם חברים):</div>',
+                '<div class="filter-section-label">מסלולים בלעדיים ללקוחות קיימים (סמנו אם אתם חברים כדי להציג גם אותם):</div>',
                 unsafe_allow_html=True,
             )
-            toggle_cols = st.columns(min(len(memberships), 4))
+            cb_cols = st.columns(min(len(memberships), 4))
             for idx, member_name in enumerate(memberships):
-                with toggle_cols[idx % len(toggle_cols)]:
-                    is_member = st.toggle(
+                with cb_cols[idx % len(cb_cols)]:
+                    is_member = st.checkbox(
                         f"חבר/לקוח {member_name}",
-                        key=f"member_toggle_{member_name}",
+                        key=f"member_cb_{idx}",
                         value=False,
                     )
                     if is_member:
@@ -2170,13 +2276,11 @@ def render_catalog_page(plans):
         for p in plans
         if (selected_provider == "כל החברות" or p.provider == selected_provider)
         and (
-            not p.membership_req
-            or not p.membership_req.strip()
-            or p.membership_req.strip() in allowed_memberships
+            not _clean_membership(p.membership_req)
+            or _clean_membership(p.membership_req) in allowed_memberships
         )
     ]
 
-    # אזור 3 בקטלוג: תוצאות (כרטיסיות או טבלה)
     with st.container():
         st.markdown('<div class="zone-marker zone-cat-results"></div>', unsafe_allow_html=True)
         st.markdown(
@@ -2190,7 +2294,7 @@ def render_catalog_page(plans):
                     """
                     <div class="catalog-empty">
                         לא נמצאו תוכניות תואמות לסינון הנוכחי. אם מדובר במסלול בלעדי ללקוחות מועדון,
-                        הפעילו את המתג המתאים למעלה.
+                        סמנו את תיבת הסימון המתאימה למעלה.
                     </div>
                     """
                 ),
@@ -2208,10 +2312,11 @@ def render_catalog_page(plans):
             name = html.escape(plan.name)
             discount_txt = html.escape(format_discount(plan))
             schedule_txt = html.escape(format_schedule_hebrew(plan))
+            req_str = _clean_membership(plan.membership_req)
 
             req_html = (
-                f'<div><span class="req-tag">לחברי {html.escape(plan.membership_req)} בלבד</span></div>'
-                if plan.membership_req
+                f'<div><span class="req-tag">לחברי {html.escape(req_str)} בלבד</span></div>'
+                if req_str
                 else ""
             )
             notes_html = (
