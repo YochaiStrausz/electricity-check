@@ -846,7 +846,15 @@ st.markdown(
         }}
 
         /* --- אזור העלאת הקובץ וכפתור Upload --- */
-        [data-testid="stFileUploader"] label {{ display: none !important; }}
+        [data-testid="stFileUploader"] label {{
+            margin-bottom: 6px !important;
+        }}
+        [data-testid="stFileUploader"] label p {{
+            font-family: 'Assistant', sans-serif !important;
+            font-size: 1.05rem !important;
+            font-weight: 700 !important;
+            color: {THEME["text"]} !important;
+        }}
         [data-testid="stFileUploaderDropzone"] {{
             background: {THEME["dropzone_bg"]} !important;
             border: 2px dashed {THEME["dropzone_border"]} !important;
