@@ -139,7 +139,7 @@ def clean_html(raw: str) -> str:
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
-# --- פלטת צבעים: מקטעים מלאים מקצה לקצה במצב יום (בהיר ← #CAF0F8 ← #90E0EF ← #00B4D8), רקע אחיד במצב כהה ---
+# --- פלטת צבעים: מקטעים מלאים מקצה לקצה במצב יום (#E6F8FC ← #CAF0F8 ← #90E0EF ← #00B4D8), רקע אחיד במצב כהה ---
 IS_DARK = st.session_state.dark_mode
 
 if IS_DARK:
@@ -172,24 +172,35 @@ if IS_DARK:
         "theme_btn_bg": "#131f35",
         "theme_btn_hover": "#1b2a46",
         "theme_btn_border": "#334155",
-        "guide_btn_bg": "#0284c7",
-        "guide_btn_hover": "#0369a1",
+        # כפתור המדריך: בהיר ונקי על הרקע הכהה עם פס תחתון לחיץ
+        "guide_btn_bg": "#1e3a5f",
+        "guide_btn_hover": "#254a7a",
         "guide_btn_border": "#38bdf8",
-        "guide_btn_lip": "#0c4a6e",
-        "guide_btn_text": "#ffffff",
-        "guide_btn_shadow": "0 6px 18px rgba(2, 132, 199, 0.34)",
+        "guide_btn_lip": "#0ea5e9",
+        "guide_btn_text": "#f0f9ff",
+        "guide_btn_underline": "rgba(240, 249, 255, 0.65)",
+        "guide_btn_shadow": "0 6px 18px rgba(14, 165, 233, 0.25)",
         "upload_btn_bg": "#2563eb",
         "upload_btn_hover": "#1d4ed8",
         "upload_btn_text": "#ffffff",
-        "renters_bg": "#0f292e",
-        "renters_border": "#115e59",
-        "renters_accent": "#2dd4bf",
+        "runner3_accent": "#2dd4bf",
         "dropzone_bg": "#131f35",
         "dropzone_border": "#38bdf8",
         "savings_green": "#34d399",
         "hm_scale_grad": "linear-gradient(270deg, #1e293b 0%, #1d4ed8 28%, #14b8a6 55%, #facc15 80%, #f5b800 100%)",
-        "winner_bg": "#173157",
-        "winner_border": "#38bdf8",
+        # כרטיס מנצח בזהב (#F9DC5C) עם ניגודיות חדה
+        "winner_bg": "#F9DC5C",
+        "winner_border": "#d9a91f",
+        "winner_text": "#0f172a",
+        "winner_sub": "#1e293b",
+        "winner_tag_bg": "#0f172a",
+        "winner_tag_text": "#F9DC5C",
+        "winner_sum": "#065f46",
+        "winner_req_bg": "rgba(15, 23, 42, 0.08)",
+        "winner_req_border": "#92400e",
+        "winner_req_text": "#78350f",
+        "winner_season": "#334155",
+        "winner_divider": "rgba(15, 23, 42, 0.18)",
         "fun_box_bg": "#152845",
         "fun_box_border": "#2f5385",
         "fun_box_accent": "#38bdf8",
@@ -210,6 +221,7 @@ if IS_DARK:
         "req_text": "#fde68a",
         "req_border": "#d97706",
         "cat_top_bg": "#0d2240",
+        "cat_name_color": "#cbd5e1",
         "cat_card_border": "#334b70",
         "schedule_bg": "#0f172a",
         "schedule_border": "#263754",
@@ -229,7 +241,7 @@ else:
     THEME = {
         "color_scheme": "light",
         "bg": "#CAF0F8",
-        # פלטת 4 אזורי היום לאחר ההזחה (ירושה כלפי מטה)
+        # פלטת 4 אזורי היום
         "zone_nav_bg": "#E6F8FC",
         "zone_hero_bg": "#CAF0F8",
         "zone_results_bg": "#90E0EF",
@@ -237,7 +249,7 @@ else:
         "zone_cat_filter_bg": "#CAF0F8",
         "zone_cat_results_bg": "#90E0EF",
         "nav_border_bottom": "1px solid #bce8f4",
-        # טקסט ומשטחים מותאמים לניגודיות גבוהה והפרדה ברורה מול הרקעים החדשים
+        # טקסט ומשטחים מותאמים לניגודיות גבוהה והפרדה ברורה
         "text": "#03045E",
         "text_body": "#0a2a4a",
         "text_muted": "#1f4e78",
@@ -257,25 +269,35 @@ else:
         "theme_btn_bg": "#ffffff",
         "theme_btn_hover": "#fff9db",
         "theme_btn_border": "#7ac8de",
-        # כפתור המדריך: בולט, לחיץ ועם פס תחתון תלת-ממדי
-        "guide_btn_bg": "#0077B6",
-        "guide_btn_hover": "#023e8a",
-        "guide_btn_border": "#023e8a",
-        "guide_btn_lip": "#03045E",
-        "guide_btn_text": "#ffffff",
-        "guide_btn_shadow": "0 6px 16px rgba(2, 62, 138, 0.24)",
+        # כפתור המדריך: בהיר יותר (#90E0EF) עם פס תחתון תלת-ממדי ברור וקו תחתון לטקסט
+        "guide_btn_bg": "#90E0EF",
+        "guide_btn_hover": "#74d4e8",
+        "guide_btn_border": "#0096C7",
+        "guide_btn_lip": "#0077B6",
+        "guide_btn_text": "#03045E",
+        "guide_btn_underline": "rgba(3, 4, 94, 0.55)",
+        "guide_btn_shadow": "0 5px 14px rgba(0, 119, 182, 0.18)",
         "upload_btn_bg": "#CAF0F8",
         "upload_btn_hover": "#90E0EF",
         "upload_btn_text": "#03045E",
-        "renters_bg": "#f2fbf9",
-        "renters_border": "#2a9d8f",
-        "renters_accent": "#0f766e",
+        "runner3_accent": "#0f766e",
         "dropzone_bg": "#ffffff",
         "dropzone_border": "#0077B6",
         "savings_green": "#047857",
         "hm_scale_grad": "linear-gradient(270deg, #ebf5ff 0%, #93c5fd 28%, #5eead4 55%, #fde047 80%, #f5b800 100%)",
-        "winner_bg": "#03045E",
-        "winner_border": "#03045E",
+        # כרטיס מנצח בזהב (#F9DC5C) עם טקסט כהה חד וברור
+        "winner_bg": "#F9DC5C",
+        "winner_border": "#d4a619",
+        "winner_text": "#03045E",
+        "winner_sub": "#17325c",
+        "winner_tag_bg": "#03045E",
+        "winner_tag_text": "#F9DC5C",
+        "winner_sum": "#065f46",
+        "winner_req_bg": "rgba(3, 4, 94, 0.08)",
+        "winner_req_border": "#92400e",
+        "winner_req_text": "#78350f",
+        "winner_season": "#2c466b",
+        "winner_divider": "rgba(3, 4, 94, 0.18)",
         "fun_box_bg": "#ffffff",
         "fun_box_border": "#0077B6",
         "fun_box_accent": "#03045E",
@@ -295,8 +317,10 @@ else:
         "req_bg": "#fef9e7",
         "req_text": "#8a5a00",
         "req_border": "#e0ba4c",
-        "cat_top_bg": "#03045E",
-        "cat_card_border": "#0077B6",
+        # כרטיסיות "כל התוכניות" בהירות ואווריריות יותר במצב בהיר
+        "cat_top_bg": "#0077B6",
+        "cat_name_color": "#e0f4fa",
+        "cat_card_border": "#68c2dc",
         "schedule_bg": "#eef8fc",
         "schedule_border": "#bde0ee",
         "schedule_accent": "#0077B6",
@@ -580,7 +604,7 @@ st.markdown(
             line-height: 1.25 !important;
         }}
 
-        /* --- כפתור מדריך בולט מעל תיבת ההעלאה (כפתור לחיץ עם פס תחתון תלת-ממדי + 2 שורות מלאות) --- */
+        /* --- כפתור מדריך בהיר מעל תיבת ההעלאה (כפתור לחיץ עם פס תחתון תלת-ממדי + 2 שורות מלאות) --- */
         .stButton button[kind="tertiary"],
         .stButton button[data-testid="stBaseButton-tertiary"],
         .stButton button[data-testid="baseButton-tertiary"] {{
@@ -625,7 +649,7 @@ st.markdown(
             text-decoration: underline !important;
             text-underline-offset: 4px !important;
             text-decoration-thickness: 1.5px !important;
-            text-decoration-color: rgba(255, 255, 255, 0.72) !important;
+            text-decoration-color: {THEME["guide_btn_underline"]} !important;
             margin: 0 !important;
             line-height: 1.48 !important;
         }}
@@ -641,7 +665,7 @@ st.markdown(
         .stButton button[data-testid="baseButton-tertiary"]:active {{
             transform: translateY(2px) !important;
             border-bottom-width: 2px !important;
-            box-shadow: 0 2px 6px rgba(3, 4, 94, 0.2) !important;
+            box-shadow: 0 2px 6px rgba(3, 4, 94, 0.16) !important;
         }}
 
         /* --- ריבוע לחיץ עם X בפנים לכפתורי חברות מועדון (st.checkbox) --- */
@@ -745,7 +769,7 @@ st.markdown(
             text-align: center !important;
         }}
 
-        /* --- כרטיסיות סיפתח (דסקטופ פתוח, מובייל אקורדיון סגור) --- */
+        /* --- כרטיסיות סיפתח אחידות (דסקטופ פתוח, מובייל אקורדיון סגור) --- */
         .intro-grid {{
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -762,11 +786,6 @@ st.markdown(
             box-shadow: {THEME["card_shadow"]};
             text-align: right;
             direction: rtl;
-        }}
-        .intro-card.renters {{
-            border-top-color: {THEME["renters_accent"]};
-            background: {THEME["renters_bg"]};
-            border-color: {THEME["renters_border"]};
         }}
         .intro-head {{
             font-size: 1.06rem;
@@ -795,11 +814,6 @@ st.markdown(
             box-shadow: {THEME["card_shadow"]};
             text-align: right;
             direction: rtl;
-        }}
-        .intro-acc.renters {{
-            border-right-color: {THEME["renters_accent"]};
-            background: {THEME["renters_bg"]};
-            border-color: {THEME["renters_border"]};
         }}
         .intro-acc summary {{
             list-style: none;
@@ -920,71 +934,72 @@ st.markdown(
             border-radius: 8px;
         }}
 
-        /* --- תצוגת 3 המובילים --- */
+        /* --- תצוגת המנצח (זהב #F9DC5C) --- */
         .winner {{
             background: {THEME["winner_bg"]};
-            color: #ffffff;
+            color: {THEME["winner_text"]};
             border-radius: 14px;
             padding: 26px 30px;
             display: grid;
             grid-template-columns: 1.25fr 1fr;
             gap: 24px;
             align-items: center;
-            border: 1.5px solid {THEME["winner_border"]};
+            border: 2px solid {THEME["winner_border"]};
             box-shadow: {THEME["card_shadow"]};
         }}
         .w-tag {{
             display: inline-block;
-            background: rgba(255, 255, 255, 0.16);
-            color: #e0f2fe;
+            background: {THEME["winner_tag_bg"]};
+            color: {THEME["winner_tag_text"]};
             font-weight: 700;
             font-size: 0.84rem;
-            padding: 3px 11px;
+            padding: 4px 12px;
             border-radius: 6px;
             margin-bottom: 12px;
         }}
         .w-prov {{
             font-size: 2.05rem;
             line-height: 1.18;
-            color: #ffffff;
+            color: {THEME["winner_text"]};
         }}
         .w-name {{
-            color: #cbd5e1;
+            color: {THEME["winner_sub"]};
             font-size: 1.06rem;
-            font-weight: 500;
+            font-weight: 600;
             margin-top: 4px;
         }}
         .w-num {{ text-align: left; }}
         .w-sum {{
             font-weight: 800;
             line-height: 1;
-            color: #6ee7b7;
+            color: {THEME["winner_sum"]};
             font-size: clamp(2.6rem, 6.5vw, 3.9rem);
             direction: ltr;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
         }}
         .w-unit {{
-            color: #cbd5e1;
-            font-size: 0.94rem;
-            font-weight: 600;
+            color: {THEME["winner_sub"]};
+            font-size: 0.96rem;
+            font-weight: 700;
             margin-top: 6px;
         }}
         .req-note {{
             margin-top: 12px;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.45;
-            background: rgba(251, 191, 36, 0.14);
-            border: 1px solid rgba(251, 191, 36, 0.5);
-            color: #fde68a;
+            background: {THEME["winner_req_bg"]};
+            border: 1.5px solid {THEME["winner_req_border"]};
+            color: {THEME["winner_req_text"]};
             padding: 7px 11px;
             border-radius: 8px;
         }}
         .season-note {{
             margin-top: 10px;
-            font-size: 0.82rem;
-            color: #94a3b8;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: {THEME["winner_season"]};
             line-height: 1.45;
         }}
 
@@ -1007,7 +1022,7 @@ st.markdown(
             box-shadow: {THEME["card_shadow"]};
         }}
         .runner-2 {{ border-right: 4px solid {THEME["accent"]}; }}
-        .runner-3 {{ border-right: 4px solid {THEME["renters_accent"]}; }}
+        .runner-3 {{ border-right: 4px solid {THEME["runner3_accent"]}; }}
         .r-id {{ display: flex; align-items: center; gap: 12px; min-width: 0; }}
         .r-rank {{
             width: 36px;
@@ -1307,12 +1322,12 @@ st.markdown(
         }}
         .catalog-name {{
             font-size: 0.9rem;
-            color: #cbd5e1;
+            color: {THEME["cat_name_color"]};
             margin-top: 2px;
             text-align: right !important;
         }}
         .discount-badge {{
-            background: #facc15;
+            background: #F9DC5C;
             color: #03045E;
             font-weight: 800;
             font-size: 0.82rem;
@@ -1489,7 +1504,7 @@ st.markdown(
             .w-num {{
                 text-align: right;
                 padding-top: 12px;
-                border-top: 1px solid rgba(255, 255, 255, 0.18);
+                border-top: 1px solid {THEME["winner_divider"]};
             }}
             .w-sum {{ font-size: 2.5rem; }}
             .w-unit {{ font-size: 0.88rem; }}
@@ -2075,7 +2090,7 @@ def render_home_page(plans, settings):
                             ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
                         </p>
                     </div>
-                    <div class="intro-card renters">
+                    <div class="intro-card">
                         <div class="intro-head">שוכרים? גם אתם יכולים לעבור</div>
                         <p class="intro-body">
                             אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
@@ -2102,7 +2117,7 @@ def render_home_page(plans, settings):
                             ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
                         </p>
                     </details>
-                    <details class="intro-acc renters">
+                    <details class="intro-acc">
                         <summary><span>שוכרים? גם אתם יכולים לעבור</span></summary>
                         <p class="intro-acc-body">
                             אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
