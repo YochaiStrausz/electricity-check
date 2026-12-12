@@ -86,11 +86,6 @@ DAY_FULL = {
     7: "שבת",
 }
 
-BOLT_SVG = (
-    '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    '<path d="M13.2 2 5 13.5h5.8L9.6 22 19 10.2h-5.8z"/>'
-    "</svg>"
-)
 LOCK_SVG = (
     '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" '
     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
@@ -101,7 +96,7 @@ LOCK_SVG = (
 
 
 def _make_page_icon():
-    """יוצר אייקון מותאם וחד ללשונית הדפדפן במקום אימוג'י."""
+    """יוצר אייקון מותאם וחד ללשונית הדפדפן (במקום אימוג'י)."""
     try:
         from PIL import Image, ImageDraw
 
@@ -144,109 +139,143 @@ def clean_html(raw: str) -> str:
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
-# --- פלטת צבעים נקייה ומאוזנת (Light / Dark) ---
+# --- פלטת צבעים מדורגת לפי אזורים (תכלת במצב בהיר, כחול כהה במצב חשוך) ---
 IS_DARK = st.session_state.dark_mode
 
 if IS_DARK:
     THEME = {
-        "bg": "#0f172a",
+        "bg": "#07101f",
+        # צבעי רקע וגבול נפרדים לכל אזור בעמוד
+        "zone_nav_bg": "#0e1d36",
+        "zone_nav_border": "#1e365c",
+        "zone_hero_bg": "#0b172b",
+        "zone_hero_border": "#192d4d",
+        "zone_results_bg": "#10223d",
+        "zone_results_border": "#223f69",
+        "zone_table_bg": "#0c192e",
+        "zone_table_border": "#1b3154",
+        "zone_cat_filter_bg": "#0e1e38",
+        "zone_cat_filter_border": "#203a63",
+        "zone_cat_results_bg": "#0a1527",
+        "zone_cat_results_border": "#192d4d",
+        # טקסט ומשטחי חלונות בניגודיות ברורה מול האזור
         "text": "#f1f5f9",
         "text_body": "#cbd5e1",
         "text_muted": "#94a3b8",
-        "surface": "#162033",
-        "surface_soft": "#1e293b",
-        "border": "#2a3950",
-        "border_strong": "#3d5170",
-        "divider": "#263449",
+        "surface": "#152642",
+        "surface_elevated": "#192e4f",
+        "surface_soft": "#101f36",
+        "border": "#2d4973",
+        "border_strong": "#3e6296",
+        "card_shadow": "0 4px 14px rgba(0, 0, 0, 0.34)",
+        # כפתורים (כולל כפתור לילה כהה)
         "accent": "#2563eb",
         "accent_hover": "#1d4ed8",
         "accent_text": "#60a5fa",
-        "btn_sec_bg": "#162033",
-        "btn_sec_hover": "#1e2c44",
-        "btn_sec_border": "#33445d",
-        "guide_btn_bg": "#17253d",
-        "guide_btn_hover": "#1e3252",
+        "btn_sec_bg": "#11213a",
+        "btn_sec_hover": "#192f52",
+        "btn_sec_border": "#2b466e",
+        "guide_btn_bg": "#163054",
+        "guide_btn_hover": "#1d3d69",
         "guide_btn_border": "#38bdf8",
         "guide_btn_text": "#e0f2fe",
-        "renters_bg": "#14272b",
-        "renters_border": "#1f4e52",
+        # רכיבים ייחודיים
+        "renters_bg": "#102b32",
+        "renters_border": "#1e5c63",
         "renters_accent": "#2dd4bf",
+        "dropzone_bg": "#142540",
         "dropzone_border": "#3b82f6",
         "savings_green": "#34d399",
         "hm_scale_grad": "linear-gradient(270deg, #1e293b 0%, #1d4ed8 28%, #14b8a6 55%, #facc15 80%, #f5b800 100%)",
-        "winner_bg": "#11243e",
-        "winner_border": "#2b4d78",
-        "fun_box_bg": "#16243b",
-        "fun_box_border": "#2b4569",
+        "winner_bg": "#1a3866",
+        "winner_border": "#3b82f6",
+        "fun_box_bg": "#162d4f",
+        "fun_box_border": "#2f5385",
         "fun_box_accent": "#38bdf8",
         "fun_box_text": "#f1f5f9",
-        "table_hover": "#1c2a42",
-        "table_row_border": "#243247",
-        "mobile_row_border": "#475c7a",
-        "mobile_col_border": "#243247",
-        "rank_pill_bg": "#1e2c44",
+        "table_hover": "#1c3254",
+        "table_row_border": "#253c61",
+        "mobile_row_border": "#4a6c9e",
+        "mobile_col_border": "#233859",
+        "rank_pill_bg": "#1d3357",
         "rank_pill_text": "#cbd5e1",
-        "rank_1_bg": "#1d3b66",
-        "rank_1_text": "#93c5fd",
-        "rank_2_bg": "#1b3352",
+        "rank_1_bg": "#1d4ed8",
+        "rank_1_text": "#eff6ff",
+        "rank_2_bg": "#183e66",
         "rank_2_text": "#7dd3fc",
-        "rank_3_bg": "#153839",
+        "rank_3_bg": "#134242",
         "rank_3_text": "#5eead4",
-        "req_bg": "#2b2412",
+        "req_bg": "#2e2410",
         "req_text": "#fcd34d",
         "req_border": "#92400e",
-        "cat_top_bg": "#0b1a30",
-        "cat_card_border": "#33445d",
-        "schedule_bg": "#0f172a",
-        "schedule_border": "#2a3950",
+        "cat_top_bg": "#091629",
+        "cat_card_border": "#335382",
+        "schedule_bg": "#0e1d33",
+        "schedule_border": "#274166",
         "schedule_accent": "#38bdf8",
-        "r_rank_2_bg": "#1b3352",
+        "r_rank_2_bg": "#183e66",
         "r_rank_2_text": "#7dd3fc",
-        "r_rank_3_bg": "#153839",
+        "r_rank_3_bg": "#134242",
         "r_rank_3_text": "#5eead4",
-        "dialog_bg": "#111b2e",
-        "logo_bg": "#1e3a5f",
-        "logo_fg": "#38bdf8",
+        "dialog_bg": "#0f1e36",
     }
 else:
     THEME = {
-        "bg": "#f3f7fb",
-        "text": "#102a43",
-        "text_body": "#334e68",
-        "text_muted": "#627d98",
+        "bg": "#e4f0fb",
+        # גווני תכלת שונים וברורים לכל אזור באתר
+        "zone_nav_bg": "#cde2f7",
+        "zone_nav_border": "#a7cae9",
+        "zone_hero_bg": "#edf5fc",
+        "zone_hero_border": "#c6ddf2",
+        "zone_results_bg": "#d7e9fa",
+        "zone_results_border": "#aed0ee",
+        "zone_table_bg": "#e2effb",
+        "zone_table_border": "#b9d6f0",
+        "zone_cat_filter_bg": "#d5e8fa",
+        "zone_cat_filter_border": "#adcdec",
+        "zone_cat_results_bg": "#edf5fc",
+        "zone_cat_results_border": "#c6ddf2",
+        # טקסט ומשטחי חלונות בניגודיות גבוהה והפרדה ברורה
+        "text": "#0f2942",
+        "text_body": "#2c4966",
+        "text_muted": "#58728c",
         "surface": "#ffffff",
-        "surface_soft": "#f7fafc",
-        "border": "#d9e2ec",
-        "border_strong": "#bcccdc",
-        "divider": "#d9e2ec",
+        "surface_elevated": "#ffffff",
+        "surface_soft": "#f5f9fd",
+        "border": "#a8c6e3",
+        "border_strong": "#86afd6",
+        "card_shadow": "0 3px 10px rgba(15, 41, 66, 0.08)",
+        # כפתורים
         "accent": "#1d4ed8",
         "accent_hover": "#1e40af",
         "accent_text": "#1d4ed8",
         "btn_sec_bg": "#ffffff",
-        "btn_sec_hover": "#f0f4f8",
-        "btn_sec_border": "#bcccdc",
-        "guide_btn_bg": "#e8f1fb",
-        "guide_btn_hover": "#dbeafe",
-        "guide_btn_border": "#2563eb",
-        "guide_btn_text": "#102a43",
-        "renters_bg": "#f4fbfa",
-        "renters_border": "#b8e1dc",
+        "btn_sec_hover": "#f0f7fe",
+        "btn_sec_border": "#90b7dc",
+        "guide_btn_bg": "#d8e9fc",
+        "guide_btn_hover": "#c5dffb",
+        "guide_btn_border": "#1d4ed8",
+        "guide_btn_text": "#0f2942",
+        # רכיבים ייחודיים
+        "renters_bg": "#f2fbf9",
+        "renters_border": "#8fd4cb",
         "renters_accent": "#0f766e",
-        "dropzone_border": "#6294d8",
+        "dropzone_bg": "#ffffff",
+        "dropzone_border": "#4c89d4",
         "savings_green": "#047857",
         "hm_scale_grad": "linear-gradient(270deg, #ebf5ff 0%, #93c5fd 28%, #5eead4 55%, #fde047 80%, #f5b800 100%)",
-        "winner_bg": "#102a43",
-        "winner_border": "#102a43",
-        "fun_box_bg": "#e8f1fb",
-        "fun_box_border": "#bfdbfe",
+        "winner_bg": "#0f2942",
+        "winner_border": "#0f2942",
+        "fun_box_bg": "#ffffff",
+        "fun_box_border": "#96bde3",
         "fun_box_accent": "#1d4ed8",
-        "fun_box_text": "#102a43",
-        "table_hover": "#f5f9fd",
-        "table_row_border": "#e6edf4",
-        "mobile_row_border": "#8aa0b8",
-        "mobile_col_border": "#e2e8f0",
-        "rank_pill_bg": "#eef2f6",
-        "rank_pill_text": "#334e68",
+        "fun_box_text": "#0f2942",
+        "table_hover": "#f2f8fe",
+        "table_row_border": "#dce8f4",
+        "mobile_row_border": "#7fa3c7",
+        "mobile_col_border": "#d6e4f2",
+        "rank_pill_bg": "#e8f1fa",
+        "rank_pill_text": "#2c4966",
         "rank_1_bg": "#dbeafe",
         "rank_1_text": "#1e40af",
         "rank_2_bg": "#e0f2fe",
@@ -255,29 +284,41 @@ else:
         "rank_3_text": "#0f766e",
         "req_bg": "#fef9e7",
         "req_text": "#8a5a00",
-        "req_border": "#e5c158",
-        "cat_top_bg": "#102a43",
-        "cat_card_border": "#9fb3c8",
-        "schedule_bg": "#f5f8fb",
-        "schedule_border": "#d9e2ec",
+        "req_border": "#e0ba4c",
+        "cat_top_bg": "#0f2942",
+        "cat_card_border": "#8db3d9",
+        "schedule_bg": "#f3f8fd",
+        "schedule_border": "#c9ddf0",
         "schedule_accent": "#1d4ed8",
         "r_rank_2_bg": "#e0f2fe",
         "r_rank_2_text": "#0369a1",
         "r_rank_3_bg": "#d5f5ef",
         "r_rank_3_text": "#0f766e",
         "dialog_bg": "#ffffff",
-        "logo_bg": "#102a43",
-        "logo_fg": "#38bdf8",
     }
 
-# --- עיצוב: IBM Plex Sans Hebrew, פלטת תכלת-נייבי נקייה, RTL מלא ---
+# --- עיצוב: Suez One לכותרות + Assistant לטקסט + אזורי צבע מופרדים + RTL מלא ---
 st.markdown(
     clean_html(
         f"""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Suez+One&display=swap');
 
-        /* --- בסיס, פונט ו-RTL --- */
+        /* --- הסתרת מרווח מיותר מעוגני האזורים ותגית ה-style --- */
+        [data-testid="stElementContainer"]:has(.zone-marker),
+        .element-container:has(.zone-marker),
+        [data-testid="stElementContainer"]:has(style),
+        .element-container:has(style) {{
+            position: absolute !important;
+            width: 0 !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+        }}
+
+        /* --- בסיס, פונט Assistant לטקסט ו-RTL --- */
         html, body, .stApp,
         [data-testid="stAppViewContainer"],
         [data-testid="stMain"],
@@ -288,12 +329,32 @@ st.markdown(
         [data-baseweb="popover"] {{
             direction: rtl !important;
             text-align: right !important;
-            font-family: 'IBM Plex Sans Hebrew', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             color: {THEME["text"]};
         }}
-        p, h1, h2, h3, h4, h5, h6, td, th, li, label, button, input, textarea, a {{
-            font-family: 'IBM Plex Sans Hebrew', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        p, h4, h5, h6, td, th, li, label, button, input, textarea, a, span {{
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }}
+
+        /* --- פונט Suez One לכל הכותרות --- */
+        h1, h2, h3,
+        .hero-title, .hero-title span,
+        .catalog-title,
+        .intro-head,
+        .intro-acc summary, .intro-acc summary span,
+        .res-head h2,
+        .panel h3,
+        .w-prov,
+        .r-prov,
+        .catalog-provider,
+        [data-testid="stDialog"] h1,
+        [data-testid="stDialog"] h2,
+        [data-testid="stDialog"] h3 {{
+            font-family: 'Suez One', Georgia, serif !important;
+            font-weight: 400 !important;
+            letter-spacing: 0 !important;
+        }}
+
         [data-testid="stMarkdownContainer"],
         [data-testid="stMarkdownContainer"] p,
         [data-testid="stMarkdownContainer"] h1,
@@ -311,16 +372,16 @@ st.markdown(
         [data-testid="stWidgetLabel"] p,
         [data-testid="stCheckbox"] p {{
             color: {THEME["text"]} !important;
-            font-weight: 500 !important;
-            font-size: 0.92rem !important;
+            font-weight: 600 !important;
+            font-size: 0.96rem !important;
         }}
         .stApp, [data-testid="stAppViewContainer"] {{
             background-color: {THEME["bg"]};
         }}
         .block-container {{
-            max-width: 1040px !important;
-            padding-top: 0.85rem !important;
-            padding-bottom: 4rem !important;
+            max-width: 1060px !important;
+            padding-top: 0.5rem !important;
+            padding-bottom: 3.5rem !important;
             margin: 0 auto !important;
         }}
         [data-testid="stHorizontalBlock"] {{
@@ -331,52 +392,72 @@ st.markdown(
             height: 0;
         }}
 
-        /* --- סרגל עליון --- */
-        .brand-logo {{
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: {THEME["text"]};
-            letter-spacing: -0.01em;
-            line-height: 1.25;
+        /* --- אזורי צבע מובחנים באתר --- */
+        [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav),
+        [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) {{
+            background: {THEME["zone_nav_bg"]};
+            border: 1px solid {THEME["zone_nav_border"]};
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            gap: 0 !important;
         }}
-        .brand-icon {{
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            background: {THEME["logo_bg"]};
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+        [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-hero),
+        [data-testid="stVerticalBlock"]:has(> .element-container .zone-hero) {{
+            background: {THEME["zone_hero_bg"]};
+            border: 1px solid {THEME["zone_hero_border"]};
+            border-radius: 16px;
+            padding: 24px 26px 26px 26px;
+            margin-bottom: 18px;
         }}
-        .brand-icon svg {{
-            width: 18px;
-            height: 18px;
-            fill: {THEME["logo_fg"]};
+        [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-results),
+        [data-testid="stVerticalBlock"]:has(> .element-container .zone-results) {{
+            background: {THEME["zone_results_bg"]};
+            border: 1px solid {THEME["zone_results_border"]};
+            border-radius: 16px;
+            padding: 24px 26px 26px 26px;
+            margin-bottom: 18px;
         }}
-        .nav-divider {{
-            height: 1px;
-            background: {THEME["divider"]};
-            margin: 10px 0 22px 0;
+        [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-table),
+        [data-testid="stVerticalBlock"]:has(> .element-container .zone-table) {{
+            background: {THEME["zone_table_bg"]};
+            border: 1px solid {THEME["zone_table_border"]};
+            border-radius: 16px;
+            padding: 20px 26px 24px 26px;
+            margin-bottom: 18px;
+        }}
+        [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-filter),
+        [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-filter) {{
+            background: {THEME["zone_cat_filter_bg"]};
+            border: 1px solid {THEME["zone_cat_filter_border"]};
+            border-radius: 16px;
+            padding: 22px 26px;
+            margin-bottom: 18px;
+        }}
+        [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-results),
+        [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-results) {{
+            background: {THEME["zone_cat_results_bg"]};
+            border: 1px solid {THEME["zone_cat_results_border"]};
+            border-radius: 16px;
+            padding: 20px 26px 26px 26px;
+            margin-bottom: 18px;
         }}
 
         /* --- כפתורים של Streamlit --- */
         .stButton > button {{
-            border-radius: 8px !important;
-            font-weight: 600 !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            font-size: 0.96rem !important;
             padding: 0.48rem 1rem !important;
             transition: background-color 0.15s ease, border-color 0.15s ease !important;
             height: auto !important;
             min-height: 0 !important;
-            line-height: 1.4 !important;
+            line-height: 1.38 !important;
         }}
         .stButton > button[kind="primary"],
         .stButton > button[data-testid="stBaseButton-primary"] {{
             background: {THEME["accent"]} !important;
-            border: 1px solid {THEME["accent"]} !important;
+            border: 1.5px solid {THEME["accent"]} !important;
             color: #ffffff !important;
         }}
         .stButton > button[kind="primary"]:hover,
@@ -387,7 +468,7 @@ st.markdown(
         .stButton > button[kind="secondary"],
         .stButton > button[data-testid="stBaseButton-secondary"] {{
             background: {THEME["btn_sec_bg"]} !important;
-            border: 1px solid {THEME["btn_sec_border"]} !important;
+            border: 1.5px solid {THEME["btn_sec_border"]} !important;
             color: {THEME["text"]} !important;
         }}
         .stButton > button[kind="secondary"]:hover,
@@ -402,12 +483,12 @@ st.markdown(
             background: {THEME["guide_btn_bg"]} !important;
             border: 1.5px solid {THEME["guide_btn_border"]} !important;
             color: {THEME["guide_btn_text"]} !important;
-            font-weight: 600 !important;
-            font-size: 0.95rem !important;
-            line-height: 1.5 !important;
-            border-radius: 10px !important;
-            padding: 0.72rem 1.1rem !important;
-            margin: 0 auto 12px auto !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
+            line-height: 1.48 !important;
+            border-radius: 12px !important;
+            padding: 0.72rem 1.15rem !important;
+            margin: 0 auto 10px auto !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -419,6 +500,7 @@ st.markdown(
             white-space: normal !important;
             overflow: visible !important;
             text-overflow: clip !important;
+            box-shadow: {THEME["card_shadow"]} !important;
         }}
         .stButton > button[kind="tertiary"] *,
         .stButton > button[data-testid="stBaseButton-tertiary"] *,
@@ -432,19 +514,31 @@ st.markdown(
             text-align: center !important;
             color: {THEME["guide_btn_text"]} !important;
             margin: 0 !important;
-            line-height: 1.5 !important;
+            line-height: 1.48 !important;
         }}
         .stButton > button[kind="tertiary"]:hover,
         .stButton > button[data-testid="stBaseButton-tertiary"]:hover {{
             background: {THEME["guide_btn_hover"]} !important;
         }}
 
-        /* --- Selectbox ו-Toggle --- */
+        /* --- תיקון מתגי Toggle ב-RTL: העיגול נשאר בתוך המסילה וזז מימין לשמאל --- */
+        [data-testid="stCheckbox"] [data-baseweb="checkbox"] {{
+            direction: rtl !important;
+            align-items: center !important;
+            gap: 10px !important;
+        }}
+        [data-testid="stCheckbox"] [data-baseweb="checkbox"] > div:not(:has(p)):not(:has([data-testid="stWidgetLabel"])) {{
+            direction: ltr !important;
+            transform: scaleX(-1) !important;
+            flex-shrink: 0 !important;
+        }}
+
+        /* --- Selectbox --- */
         [data-baseweb="select"] > div {{
             background-color: {THEME["surface"]} !important;
             border-color: {THEME["border_strong"]} !important;
             color: {THEME["text"]} !important;
-            border-radius: 8px !important;
+            border-radius: 10px !important;
         }}
         [data-baseweb="select"] svg {{
             fill: {THEME["text_muted"]} !important;
@@ -466,14 +560,12 @@ st.markdown(
         /* --- כותרת ראשית --- */
         .hero-box {{
             text-align: center;
-            max-width: 720px;
-            margin: 2px auto 22px auto;
+            max-width: 740px;
+            margin: 0 auto 18px auto;
         }}
         .hero-title {{
-            font-size: clamp(1.9rem, 4.2vw, 2.55rem);
-            font-weight: 700;
+            font-size: clamp(2rem, 4.4vw, 2.75rem);
             line-height: 1.2;
-            letter-spacing: -0.02em;
             color: {THEME["text"]};
             margin: 0 0 10px 0;
             text-align: center !important;
@@ -482,11 +574,12 @@ st.markdown(
             color: {THEME["accent_text"]};
         }}
         .hero-subtitle {{
-            font-size: 1.04rem;
+            font-size: 1.1rem;
+            font-weight: 500;
             color: {THEME["text_body"]};
             line-height: 1.6;
             margin: 0 auto;
-            max-width: 640px;
+            max-width: 650px;
             text-align: center !important;
         }}
 
@@ -494,17 +587,17 @@ st.markdown(
         .intro-grid {{
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-            margin: 0 auto 24px auto;
+            gap: 16px;
+            margin: 0 auto 20px auto;
             direction: rtl;
         }}
         .intro-card {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-top: 3px solid {THEME["accent"]};
-            border-radius: 10px;
+            border: 1.5px solid {THEME["border"]};
+            border-top: 4px solid {THEME["accent"]};
+            border-radius: 12px;
             padding: 16px 18px;
-            box-shadow: 0 1px 3px rgba(16, 42, 67, 0.05);
+            box-shadow: {THEME["card_shadow"]};
             text-align: right;
             direction: rtl;
         }}
@@ -514,13 +607,12 @@ st.markdown(
             border-color: {THEME["renters_border"]};
         }}
         .intro-head {{
-            font-size: 1rem;
-            font-weight: 700;
+            font-size: 1.06rem;
             color: {THEME["text"]};
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }}
         .intro-body {{
-            font-size: 0.89rem;
+            font-size: 0.94rem;
             color: {THEME["text_body"]};
             line-height: 1.58;
             margin: 0;
@@ -528,16 +620,17 @@ st.markdown(
         .intro-mobile {{
             display: none;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
             margin: 0 auto 14px auto;
             direction: rtl;
         }}
         .intro-acc {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-right: 3px solid {THEME["accent"]};
-            border-radius: 10px;
+            border: 1.5px solid {THEME["border"]};
+            border-right: 4px solid {THEME["accent"]};
+            border-radius: 12px;
             overflow: hidden;
+            box-shadow: {THEME["card_shadow"]};
             text-align: right;
             direction: rtl;
         }}
@@ -554,15 +647,15 @@ st.markdown(
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            font-size: 0.93rem;
-            font-weight: 600;
+            font-size: 0.98rem;
             color: {THEME["text"]};
             user-select: none;
         }}
         .intro-acc summary::-webkit-details-marker {{ display: none; }}
         .intro-acc summary::after {{
             content: "▾";
-            font-size: 0.92rem;
+            font-family: 'Assistant', sans-serif !important;
+            font-size: 0.95rem;
             color: {THEME["text_muted"]};
             transition: transform 0.2s ease;
             flex-shrink: 0;
@@ -570,7 +663,7 @@ st.markdown(
         .intro-acc[open] summary::after {{ transform: rotate(180deg); }}
         .intro-acc-body {{
             padding: 0 14px 12px 14px;
-            font-size: 0.86rem;
+            font-size: 0.9rem;
             color: {THEME["text_body"]};
             line-height: 1.55;
             margin: 0;
@@ -579,10 +672,11 @@ st.markdown(
         /* --- אזור העלאת הקובץ --- */
         [data-testid="stFileUploader"] label {{ display: none !important; }}
         [data-testid="stFileUploaderDropzone"] {{
-            background: {THEME["surface"]} !important;
-            border: 1.5px dashed {THEME["dropzone_border"]} !important;
-            border-radius: 12px !important;
+            background: {THEME["dropzone_bg"]} !important;
+            border: 2px dashed {THEME["dropzone_border"]} !important;
+            border-radius: 14px !important;
             padding: 24px 22px !important;
+            box-shadow: {THEME["card_shadow"]} !important;
             transition: border-color 0.15s ease !important;
             direction: rtl !important;
             color: {THEME["text"]} !important;
@@ -600,7 +694,7 @@ st.markdown(
             color: #ffffff !important;
             border: none !important;
             border-radius: 8px !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
             padding: 0.45rem 1.15rem !important;
         }}
 
@@ -608,21 +702,22 @@ st.markdown(
         .privacy-strip {{
             display: flex;
             align-items: flex-start;
-            gap: 10px;
+            gap: 11px;
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-radius: 10px;
-            padding: 13px 16px;
-            margin-top: 12px;
+            border: 1.5px solid {THEME["border"]};
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-top: 14px;
             color: {THEME["text_body"]};
-            font-size: 0.88rem;
-            line-height: 1.55;
+            font-size: 0.94rem;
+            line-height: 1.58;
+            box-shadow: {THEME["card_shadow"]};
             text-align: right;
             direction: rtl;
         }}
-        .privacy-strip b {{ color: {THEME["text"]}; font-weight: 600; }}
+        .privacy-strip b {{ color: {THEME["text"]}; font-weight: 700; }}
         .privacy-icon {{
-            color: {THEME["text_muted"]};
+            color: {THEME["accent_text"]};
             margin-top: 2px;
             flex-shrink: 0;
             display: inline-flex;
@@ -630,7 +725,7 @@ st.markdown(
 
         /* --- כותרת אזור תוצאות --- */
         .res-head {{
-            margin: 38px 0 16px 0;
+            margin: 0 0 16px 0;
             display: flex;
             align-items: baseline;
             justify-content: space-between;
@@ -638,74 +733,73 @@ st.markdown(
             flex-wrap: wrap;
         }}
         .res-head h2 {{
-            font-size: 1.65rem;
-            font-weight: 700;
+            font-size: 1.7rem;
             color: {THEME["text"]};
             margin: 0;
         }}
         .res-meta-pill {{
             background: {THEME["surface"]};
             border: 1px solid {THEME["border"]};
-            color: {THEME["text_muted"]};
-            font-size: 0.84rem;
-            font-weight: 500;
+            color: {THEME["text_body"]};
+            font-size: 0.88rem;
+            font-weight: 600;
             padding: 4px 12px;
-            border-radius: 6px;
+            border-radius: 8px;
         }}
 
         /* --- תצוגת 3 המובילים --- */
         .winner {{
             background: {THEME["winner_bg"]};
             color: #ffffff;
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 26px 30px;
             display: grid;
             grid-template-columns: 1.25fr 1fr;
             gap: 24px;
             align-items: center;
-            border: 1px solid {THEME["winner_border"]};
+            border: 1.5px solid {THEME["winner_border"]};
+            box-shadow: {THEME["card_shadow"]};
         }}
         .w-tag {{
             display: inline-block;
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.16);
             color: #e0f2fe;
-            font-weight: 600;
-            font-size: 0.8rem;
-            padding: 3px 10px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            padding: 3px 11px;
             border-radius: 6px;
             margin-bottom: 12px;
         }}
         .w-prov {{
-            font-size: 2rem;
-            font-weight: 700;
-            line-height: 1.15;
+            font-size: 2.05rem;
+            line-height: 1.18;
             color: #ffffff;
         }}
         .w-name {{
             color: #cbd5e1;
-            font-size: 1.02rem;
-            font-weight: 400;
+            font-size: 1.06rem;
+            font-weight: 500;
             margin-top: 4px;
         }}
         .w-num {{ text-align: left; }}
         .w-sum {{
-            font-weight: 700;
+            font-weight: 800;
             line-height: 1;
             color: #6ee7b7;
-            font-size: clamp(2.5rem, 6.5vw, 3.8rem);
+            font-size: clamp(2.6rem, 6.5vw, 3.9rem);
             direction: ltr;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
         }}
         .w-unit {{
             color: #cbd5e1;
-            font-size: 0.9rem;
-            font-weight: 500;
+            font-size: 0.94rem;
+            font-weight: 600;
             margin-top: 6px;
         }}
         .req-note {{
             margin-top: 12px;
-            font-size: 0.86rem;
+            font-size: 0.9rem;
             font-weight: 600;
             line-height: 1.45;
             background: rgba(251, 191, 36, 0.14);
@@ -716,7 +810,7 @@ st.markdown(
         }}
         .season-note {{
             margin-top: 10px;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             color: #94a3b8;
             line-height: 1.45;
         }}
@@ -725,48 +819,49 @@ st.markdown(
         .runners {{
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            margin-top: 14px;
+            gap: 16px;
+            margin-top: 16px;
         }}
         .runner {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-radius: 10px;
+            border: 1.5px solid {THEME["border"]};
+            border-radius: 12px;
             padding: 18px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 14px;
+            box-shadow: {THEME["card_shadow"]};
         }}
         .runner-2 {{ border-right: 4px solid {THEME["accent"]}; }}
         .runner-3 {{ border-right: 4px solid {THEME["renters_accent"]}; }}
         .r-id {{ display: flex; align-items: center; gap: 12px; min-width: 0; }}
         .r-rank {{
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 1.15rem;
             flex-shrink: 0;
         }}
         .r-rank-2 {{ background: {THEME["r_rank_2_bg"]}; color: {THEME["r_rank_2_text"]}; }}
         .r-rank-3 {{ background: {THEME["r_rank_3_bg"]}; color: {THEME["r_rank_3_text"]}; }}
-        .r-prov {{ font-weight: 700; font-size: 1.08rem; color: {THEME["text"]}; }}
-        .r-name {{ font-size: 0.88rem; color: {THEME["text_body"]}; margin-top: 2px; }}
+        .r-prov {{ font-size: 1.15rem; color: {THEME["text"]}; }}
+        .r-name {{ font-size: 0.92rem; color: {THEME["text_body"]}; margin-top: 2px; }}
         .r-sum {{
-            font-weight: 700;
-            font-size: 1.6rem;
+            font-weight: 800;
+            font-size: 1.65rem;
             color: {THEME["savings_green"]};
             line-height: 1;
             direction: ltr;
             font-variant-numeric: tabular-nums;
         }}
         .r-unit {{
-            font-size: 0.78rem;
-            font-weight: 500;
+            font-size: 0.82rem;
+            font-weight: 600;
             color: {THEME["text_muted"]};
             margin-top: 4px;
             text-align: left;
@@ -777,16 +872,17 @@ st.markdown(
         .fun-purchase-box {{
             margin: 16px 0 0 0;
             background: {THEME["fun_box_bg"]};
-            border: 1px solid {THEME["fun_box_border"]};
+            border: 1.5px solid {THEME["fun_box_border"]};
             border-right: 4px solid {THEME["fun_box_accent"]};
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 15px 20px;
+            box-shadow: {THEME["card_shadow"]};
             text-align: center;
         }}
         .fun-purchase-text {{
-            font-size: 1.18rem;
+            font-size: 1.24rem;
             color: {THEME["fun_box_text"]};
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.45;
             text-align: center !important;
         }}
@@ -794,26 +890,26 @@ st.markdown(
         /* --- מפת חום שבועית --- */
         .panel {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-radius: 12px;
+            border: 1.5px solid {THEME["border"]};
+            border-radius: 14px;
             padding: 22px 24px;
-            margin-top: 18px;
+            margin-top: 16px;
+            box-shadow: {THEME["card_shadow"]};
         }}
         .panel h3 {{
-            font-size: 1.3rem;
-            font-weight: 700;
+            font-size: 1.38rem;
             color: {THEME["text"]};
             margin: 0 0 4px 0;
         }}
         .panel .sub {{
             color: {THEME["text_body"]};
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             margin: 0 0 16px 0;
         }}
         .mobile-scroll-hint {{
             display: none;
-            font-size: 0.78rem;
-            font-weight: 500;
+            font-size: 0.82rem;
+            font-weight: 600;
             color: {THEME["text_muted"]};
             margin: 0 0 8px 0;
             text-align: right;
@@ -829,16 +925,16 @@ st.markdown(
         }}
         .hm-day {{
             width: 34px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.84rem;
+            font-weight: 700;
             color: {THEME["text_body"]};
             text-align: center;
             direction: rtl;
         }}
         .hm-axis span:not(.hm-day) {{
             flex: 1;
-            font-size: 0.7rem;
-            font-weight: 500;
+            font-size: 0.74rem;
+            font-weight: 600;
             color: {THEME["text_muted"]};
             text-align: center;
             white-space: nowrap;
@@ -849,8 +945,8 @@ st.markdown(
             gap: 18px;
             flex-wrap: wrap;
             margin-top: 14px;
-            font-size: 0.84rem;
-            font-weight: 500;
+            font-size: 0.88rem;
+            font-weight: 600;
             color: {THEME["text_body"]};
         }}
         .hm-scale {{
@@ -871,19 +967,20 @@ st.markdown(
         .bottom-tariff-wrap {{
             display: flex;
             justify-content: center;
-            margin: 18px 0 14px 0;
+            margin: 0 0 12px 0;
         }}
         .tariff-pill {{
             display: inline-flex;
             align-items: center;
             gap: 8px;
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-size: 0.86rem;
-            font-weight: 500;
-            color: {THEME["text_body"]};
+            border: 1.5px solid {THEME["border"]};
+            border-radius: 10px;
+            padding: 7px 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: {THEME["text"]};
+            box-shadow: {THEME["card_shadow"]};
             font-variant-numeric: tabular-nums;
         }}
 
@@ -892,8 +989,9 @@ st.markdown(
             background: {THEME["surface"]};
             border-radius: 12px;
             padding: 6px 18px 12px 18px;
-            margin-top: 16px;
-            border: 1px solid {THEME["border"]};
+            margin-top: 14px;
+            border: 1.5px solid {THEME["border"]};
+            box-shadow: {THEME["card_shadow"]};
             overflow-x: auto;
             direction: rtl;
         }}
@@ -902,14 +1000,14 @@ st.markdown(
             border-collapse: collapse;
             direction: rtl;
             text-align: right;
-            font-size: 0.93rem;
+            font-size: 0.98rem;
         }}
         .ranked-table th {{
             padding: 13px 12px;
             color: {THEME["text_muted"]};
-            font-weight: 600;
-            font-size: 0.84rem;
-            border-bottom: 1.5px solid {THEME["border_strong"]};
+            font-weight: 700;
+            font-size: 0.88rem;
+            border-bottom: 2px solid {THEME["border_strong"]};
             white-space: nowrap;
         }}
         .ranked-table td {{
@@ -918,7 +1016,7 @@ st.markdown(
             color: {THEME["text_body"]};
             vertical-align: middle;
         }}
-        .ranked-table td b {{ color: {THEME["text"]}; font-weight: 600; }}
+        .ranked-table td b {{ color: {THEME["text"]}; font-weight: 700; }}
         .ranked-table tr:last-child td {{ border-bottom: none; }}
         .ranked-table tbody tr:hover {{ background-color: {THEME["table_hover"]}; }}
         .rank-pill {{
@@ -929,7 +1027,7 @@ st.markdown(
             height: 28px;
             border-radius: 6px;
             font-weight: 700;
-            font-size: 0.86rem;
+            font-size: 0.9rem;
             background: {THEME["rank_pill_bg"]};
             color: {THEME["rank_pill_text"]};
         }}
@@ -937,9 +1035,9 @@ st.markdown(
         .rank-pill-2 {{ background: {THEME["rank_2_bg"]}; color: {THEME["rank_2_text"]}; }}
         .rank-pill-3 {{ background: {THEME["rank_3_bg"]}; color: {THEME["rank_3_text"]}; }}
         .savings-cell {{
-            font-weight: 700;
+            font-weight: 800;
             color: {THEME["savings_green"]};
-            font-size: 1.02rem;
+            font-size: 1.06rem;
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
         }}
@@ -950,66 +1048,66 @@ st.markdown(
             border: 1px solid {THEME["req_border"]};
             border-radius: 6px;
             padding: 2px 9px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.84rem;
+            font-weight: 700;
         }}
-        .muted-text {{ color: {THEME["text_muted"]}; font-size: 0.86rem; }}
+        .muted-text {{ color: {THEME["text_muted"]}; font-size: 0.9rem; }}
 
-        /* --- עמוד קטלוג: כרטיסיות (3 בשורה) + סינון ומתגי חברות --- */
+        /* --- עמוד קטלוג --- */
         .catalog-hero {{
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             text-align: right !important;
             direction: rtl !important;
         }}
         .catalog-title {{
-            font-size: 2rem;
-            font-weight: 700;
+            font-size: 2.05rem;
             color: {THEME["text"]};
             margin: 0 0 6px 0;
             text-align: right !important;
         }}
         .catalog-subtitle {{
-            font-size: 0.98rem;
+            font-size: 1.04rem;
             color: {THEME["text_body"]};
             margin: 0;
             text-align: right !important;
         }}
         .filter-section-label {{
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: {THEME["text_muted"]};
-            margin: 8px 0 6px 0;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: {THEME["text"]};
+            margin: 8px 0 4px 0;
             text-align: right !important;
         }}
         .catalog-count {{
-            font-size: 0.84rem;
+            font-size: 0.9rem;
+            font-weight: 600;
             color: {THEME["text_muted"]};
-            margin: 6px 0 4px 0;
+            margin: 0 0 8px 0;
             text-align: right !important;
         }}
         .catalog-empty {{
             background: {THEME["surface"]};
-            border: 1px solid {THEME["border"]};
-            border-radius: 10px;
+            border: 1.5px solid {THEME["border"]};
+            border-radius: 12px;
             padding: 24px 20px;
-            margin-top: 14px;
+            margin-top: 8px;
             text-align: center;
             color: {THEME["text_body"]};
-            font-size: 0.94rem;
+            font-size: 0.98rem;
         }}
         .catalog-grid {{
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            margin-top: 14px;
+            gap: 18px;
+            margin-top: 8px;
             direction: rtl;
         }}
         .catalog-card {{
             background: {THEME["surface"]};
             border: 1.5px solid {THEME["cat_card_border"]};
-            border-radius: 12px;
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(16, 42, 67, 0.08);
+            box-shadow: {THEME["card_shadow"]};
             display: flex;
             flex-direction: column;
             text-align: right !important;
@@ -1027,22 +1125,21 @@ st.markdown(
             direction: rtl !important;
         }}
         .catalog-provider {{
-            font-size: 1.08rem;
-            font-weight: 700;
+            font-size: 1.12rem;
             color: #ffffff;
             text-align: right !important;
         }}
         .catalog-name {{
-            font-size: 0.86rem;
+            font-size: 0.9rem;
             color: #cbd5e1;
             margin-top: 2px;
             text-align: right !important;
         }}
         .discount-badge {{
             background: #facc15;
-            color: #102a43;
-            font-weight: 700;
-            font-size: 0.78rem;
+            color: #0f2942;
+            font-weight: 800;
+            font-size: 0.82rem;
             padding: 3px 9px;
             border-radius: 6px;
             white-space: nowrap;
@@ -1063,13 +1160,13 @@ st.markdown(
             border-right: 3px solid {THEME["schedule_accent"]};
             border-radius: 8px;
             padding: 8px 11px;
-            font-size: 0.87rem;
+            font-size: 0.92rem;
             color: {THEME["text"]};
             line-height: 1.48;
             text-align: right !important;
         }}
         .catalog-notes {{
-            font-size: 0.84rem;
+            font-size: 0.88rem;
             color: {THEME["text_muted"]};
             line-height: 1.5;
             text-align: right !important;
@@ -1117,54 +1214,65 @@ st.markdown(
                 overflow-x: hidden !important;
             }}
             .block-container {{
-                padding: 0.65rem 0.85rem 3rem 0.85rem !important;
+                padding: 0.45rem 0.65rem 2.8rem 0.65rem !important;
             }}
 
-            /* סרגל עליון: כותרת בשורה ראשונה + 3 כפתורים נקיים מתחתיה */
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) {{
+            /* ריווח אזורים מותאם למובייל */
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) {{
+                padding: 8px 10px;
+                margin-bottom: 10px;
+                border-radius: 12px;
+            }}
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-hero),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-hero),
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-results),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-results),
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-table),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-table),
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-filter),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-filter),
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-cat-results),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-cat-results) {{
+                padding: 15px 12px;
+                margin-bottom: 12px;
+                border-radius: 14px;
+            }}
+
+            /* סרגל עליון במובייל: 3 הכפתורים בשורה אחת (ממוקד אך ורק ל-zone-nav) */
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) [data-testid="stHorizontalBlock"],
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) [data-testid="stHorizontalBlock"] {{
                 display: flex !important;
                 flex-direction: row !important;
-                flex-wrap: wrap !important;
-                row-gap: 12px !important;
-                column-gap: 8px !important;
+                flex-wrap: nowrap !important;
+                gap: 8px !important;
                 align-items: center !important;
             }}
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(1),
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(1) {{
-                flex: 1 0 100% !important;
-                width: 100% !important;
-                min-width: 100% !important;
-                padding-bottom: 4px !important;
-            }}
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(2),
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(3),
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(2),
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(3) {{
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1),
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(1),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(2) {{
                 flex: 1 1 0% !important;
                 width: auto !important;
                 min-width: 0 !important;
             }}
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="stColumn"]:nth-child(4),
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) > [data-testid="column"]:nth-child(4) {{
-                flex: 0 0 46px !important;
-                width: 46px !important;
-                min-width: 46px !important;
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(3) {{
+                display: none !important;
             }}
-            [data-testid="stHorizontalBlock"]:has(.brand-logo) .stButton > button {{
-                padding: 0.42rem 0.55rem !important;
-                font-size: 0.84rem !important;
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(4),
+            [data-testid="stVerticalBlock"]:has(> .element-container .zone-nav) [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4) {{
+                flex: 0 0 48px !important;
+                width: 48px !important;
+                min-width: 48px !important;
+            }}
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) .stButton > button {{
+                padding: 0.44rem 0.55rem !important;
+                font-size: 0.88rem !important;
                 white-space: nowrap !important;
             }}
-            .brand-logo {{
-                font-size: 1.06rem;
-                display: flex;
-                align-items: center;
-                min-height: 34px;
-            }}
-            .brand-icon {{ width: 30px; height: 30px; }}
-            .nav-divider {{ margin: 10px 0 14px 0; }}
 
-            /* הסתרת עמודות רווח ריקות במובייל */
+            /* עמודות ריקות נעלמות במובייל כדי שתיבת ההעלאה והכפתורים ימלאו את כל הרוחב */
             [data-testid="stColumn"]:empty,
             [data-testid="column"]:empty {{
                 display: none !important;
@@ -1172,15 +1280,15 @@ st.markdown(
 
             /* כותרת + אקורדיוני סיפתח */
             .hero-box {{ margin: 0 auto 12px auto; }}
-            .hero-title {{ font-size: 1.62rem; line-height: 1.2; margin-bottom: 8px; }}
-            .hero-subtitle {{ font-size: 0.91rem; line-height: 1.5; }}
+            .hero-title {{ font-size: 1.7rem; line-height: 1.2; margin-bottom: 8px; }}
+            .hero-subtitle {{ font-size: 0.96rem; line-height: 1.5; }}
             .intro-grid {{ display: none !important; }}
             .intro-mobile {{ display: flex !important; }}
 
             /* כפתור מדריך מלבני דו-שורתי במובייל — ללא שלוש נקודות */
             .stButton > button[kind="tertiary"],
             .stButton > button[data-testid="stBaseButton-tertiary"] {{
-                font-size: 0.9rem !important;
+                font-size: 0.94rem !important;
                 line-height: 1.48 !important;
                 padding: 0.72rem 0.9rem !important;
                 border-radius: 10px !important;
@@ -1200,43 +1308,43 @@ st.markdown(
                 text-align: center !important;
                 white-space: normal !important;
             }}
-            .privacy-strip {{ padding: 12px 14px; font-size: 0.85rem; }}
+            .privacy-strip {{ padding: 12px 14px; font-size: 0.9rem; }}
 
             /* תוצאות + 3 מובילים */
-            .res-head {{ margin: 28px 0 12px 0; }}
-            .res-head h2 {{ font-size: 1.35rem; }}
-            .res-meta-pill {{ font-size: 0.8rem; }}
+            .res-head {{ margin: 0 0 12px 0; }}
+            .res-head h2 {{ font-size: 1.42rem; }}
+            .res-meta-pill {{ font-size: 0.82rem; }}
             .winner {{
                 grid-template-columns: 1fr;
                 padding: 20px 18px;
                 gap: 14px;
             }}
-            .w-prov {{ font-size: 1.6rem; }}
-            .w-name {{ font-size: 0.94rem; }}
+            .w-prov {{ font-size: 1.65rem; }}
+            .w-name {{ font-size: 0.98rem; }}
             .w-num {{
                 text-align: right;
                 padding-top: 12px;
                 border-top: 1px solid rgba(255, 255, 255, 0.18);
             }}
-            .w-sum {{ font-size: 2.45rem; }}
-            .w-unit {{ font-size: 0.84rem; }}
+            .w-sum {{ font-size: 2.5rem; }}
+            .w-unit {{ font-size: 0.88rem; }}
 
-            .runners {{ grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }}
+            .runners {{ grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }}
             .runner {{ padding: 14px 16px; flex-wrap: wrap; }}
             .r-rank {{ width: 32px; height: 32px; font-size: 1.05rem; }}
-            .r-prov {{ font-size: 1rem; }}
-            .r-name {{ font-size: 0.84rem; }}
-            .r-sum {{ font-size: 1.45rem; }}
-            .r-unit {{ font-size: 0.76rem; }}
+            .r-prov {{ font-size: 1.08rem; }}
+            .r-name {{ font-size: 0.88rem; }}
+            .r-sum {{ font-size: 1.48rem; }}
+            .r-unit {{ font-size: 0.78rem; }}
 
             /* כוח קנייה */
             .fun-purchase-box {{ padding: 13px 14px; margin-top: 12px; }}
-            .fun-purchase-text {{ font-size: 1.04rem; }}
+            .fun-purchase-text {{ font-size: 1.1rem; }}
 
             /* מפת חום */
             .panel {{ padding: 16px 14px; margin-top: 14px; }}
-            .panel h3 {{ font-size: 1.15rem; }}
-            .panel .sub {{ font-size: 0.84rem; margin-bottom: 10px; }}
+            .panel h3 {{ font-size: 1.24rem; }}
+            .panel .sub {{ font-size: 0.88rem; margin-bottom: 10px; }}
             .mobile-scroll-hint {{ display: block; }}
             .hm-scroll {{
                 overflow-x: auto;
@@ -1245,11 +1353,11 @@ st.markdown(
             }}
             .hm {{ min-width: 500px; }}
             .hm-c {{ height: 20px; }}
-            .hm-axis span:not(.hm-day) {{ font-size: 0.68rem; }}
-            .hm-legend {{ gap: 12px; font-size: 0.8rem; margin-top: 10px; }}
+            .hm-axis span:not(.hm-day) {{ font-size: 0.7rem; }}
+            .hm-legend {{ gap: 12px; font-size: 0.82rem; margin-top: 10px; }}
 
             /* תעריף */
-            .tariff-pill {{ font-size: 0.8rem; padding: 6px 12px; }}
+            .tariff-pill {{ font-size: 0.84rem; padding: 6px 12px; }}
 
             /* טבלה במובייל: קווים אופקיים עבים בין שורות, קווים אנכיים דקים בין עמודות */
             .ranked-wrapper {{
@@ -1259,7 +1367,7 @@ st.markdown(
             }}
             .ranked-table {{
                 min-width: 540px;
-                font-size: 0.85rem;
+                font-size: 0.9rem;
                 border-collapse: collapse;
             }}
             .ranked-table th,
@@ -1282,10 +1390,10 @@ st.markdown(
             }}
 
             /* עמוד קטלוג */
-            .catalog-hero {{ margin-bottom: 14px; }}
-            .catalog-title {{ font-size: 1.6rem; }}
-            .catalog-subtitle {{ font-size: 0.9rem; }}
-            .catalog-grid {{ grid-template-columns: 1fr; gap: 12px; }}
+            .catalog-hero {{ margin-bottom: 12px; }}
+            .catalog-title {{ font-size: 1.65rem; }}
+            .catalog-subtitle {{ font-size: 0.94rem; }}
+            .catalog-grid {{ grid-template-columns: 1fr; gap: 14px; }}
             .catalog-top {{ flex-wrap: wrap; padding: 13px 15px; }}
             .catalog-body {{ padding: 13px 15px 15px 15px; }}
 
@@ -1537,54 +1645,43 @@ def show_iec_guide():
         )
 
 
-# --- סרגל עליון ---
+# --- אזור 1: סרגל ניווט עליון (ללא הכותרת "מחשבון ספקי החשמל") ---
 def render_top_nav():
-    brand_col, home_col, catalog_col, theme_col = st.columns(
-        [5.4, 1.8, 1.8, 1.0], vertical_alignment="center"
-    )
-    with brand_col:
-        st.markdown(
-            clean_html(
-                f"""
-                <div class="brand-logo">
-                    <span class="brand-icon">{BOLT_SVG}</span>
-                    <span>מחשבון ספקי החשמל</span>
-                </div>
-                """
-            ),
-            unsafe_allow_html=True,
+    with st.container():
+        st.markdown('<div class="zone-marker zone-nav"></div>', unsafe_allow_html=True)
+        home_col, catalog_col, _, theme_col = st.columns(
+            [1.9, 1.9, 4.6, 0.8], vertical_alignment="center"
         )
-    with home_col:
-        if st.button(
-            "חישוב חיסכון",
-            key="nav_home",
-            type="primary" if st.session_state.page == "home" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "home"
-            st.rerun()
-    with catalog_col:
-        if st.button(
-            "כל התוכניות",
-            key="nav_catalog",
-            type="primary" if st.session_state.page == "catalog" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "catalog"
-            st.rerun()
-    with theme_col:
-        toggle_icon = "☀" if st.session_state.dark_mode else "☾"
-        toggle_help = "מעבר למצב בהיר" if st.session_state.dark_mode else "מעבר למצב כהה"
-        if st.button(
-            toggle_icon,
-            key="nav_theme",
-            type="secondary",
-            help=toggle_help,
-            use_container_width=True,
-        ):
-            st.session_state.dark_mode = not st.session_state.dark_mode
-            st.rerun()
-    st.markdown('<div class="nav-divider"></div>', unsafe_allow_html=True)
+        with home_col:
+            if st.button(
+                "חישוב חיסכון",
+                key="nav_home",
+                type="primary" if st.session_state.page == "home" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.page = "home"
+                st.rerun()
+        with catalog_col:
+            if st.button(
+                "כל התוכניות",
+                key="nav_catalog",
+                type="primary" if st.session_state.page == "catalog" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.page = "catalog"
+                st.rerun()
+        with theme_col:
+            toggle_icon = "☀️" if st.session_state.dark_mode else "🌙"
+            toggle_help = "מעבר למצב בהיר" if st.session_state.dark_mode else "מעבר למצב כהה"
+            if st.button(
+                toggle_icon,
+                key="nav_theme",
+                type="secondary",
+                help=toggle_help,
+                use_container_width=True,
+            ):
+                st.session_state.dark_mode = not st.session_state.dark_mode
+                st.rerun()
 
 
 # --- תצוגת 3 המסלולים המובילים ---
@@ -1768,107 +1865,111 @@ def render_ranked_list(all_ranked):
 
 # --- מסך ראשי ---
 def render_home_page(plans, settings):
-    st.markdown(
-        clean_html(
-            """
-            <div class="hero-box">
-                <h1 class="hero-title">
-                    כמה אפשר לחסוך <span class="hero-accent">בחשבון החשמל?</span>
-                </h1>
-                <p class="hero-subtitle">
-                    העלו את קובץ נתוני הצריכה מחברת החשמל, ובתוך שניות נדרג עבורכם
-                    את המסלולים הכי משתלמים עבורכם, וכמה תחסכו בכול אחד מהם.
-                </p>
-            </div>
-
-            <div class="intro-grid">
-                <div class="intro-card">
-                    <div class="intro-head">למה בכלל לעבור ספק?</div>
-                    <p class="intro-body">
-                        החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
-                        בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
-                        הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
-                    </p>
-                </div>
-                <div class="intro-card">
-                    <div class="intro-head">מה צריך וכמה זמן זה לוקח?</div>
-                    <p class="intro-body">
-                        למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
-                        אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
-                        ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
-                    </p>
-                </div>
-                <div class="intro-card renters">
-                    <div class="intro-head">שוכרים? גם אתם יכולים לעבור</div>
-                    <p class="intro-body">
-                        אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
-                        יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
-                        את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
-                    </p>
-                </div>
-            </div>
-
-            <div class="intro-mobile">
-                <details class="intro-acc">
-                    <summary><span>למה בכלל לעבור ספק?</span></summary>
-                    <p class="intro-acc-body">
-                        החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
-                        בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
-                        הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
-                    </p>
-                </details>
-                <details class="intro-acc">
-                    <summary><span>מה צריך וכמה זמן זה לוקח?</span></summary>
-                    <p class="intro-acc-body">
-                        למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
-                        אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
-                        ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
-                    </p>
-                </details>
-                <details class="intro-acc renters">
-                    <summary><span>שוכרים? גם אתם יכולים לעבור</span></summary>
-                    <p class="intro-acc-body">
-                        אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
-                        יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
-                        את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
-                    </p>
-                </details>
-            </div>
-            """
-        ),
-        unsafe_allow_html=True,
-    )
-
-    _, center_col, _ = st.columns([1, 5.5, 1])
-    with center_col:
-        if st.button(
-            "לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות",
-            type="tertiary",
-            use_container_width=True,
-        ):
-            st.session_state.guide_step = 0
-            show_iec_guide()
-
-        uploaded_file = st.file_uploader(
-            "העלו כאן את קובץ הצריכה מחברת החשמל",
-            type=["csv", "xlsx", "xls"],
-        )
-
+    # אזור 2: מידע והעלאת הקובץ
+    with st.container():
+        st.markdown('<div class="zone-marker zone-hero"></div>', unsafe_allow_html=True)
         st.markdown(
             clean_html(
-                f"""
-                <div class="privacy-strip">
-                    <span class="privacy-icon">{LOCK_SVG}</span>
-                    <div>
-                        <b>שומרים על הפרטיות שלכם:</b>
-                        אפשר למחוק לחלוטין את השורות הראשונות מהקובץ (שם, כתובת ומספר חוזה) לפני ההעלאה —
-                        המערכת מתעלמת מהן אוטומטית, ואינה שומרת את הקובץ או פרטים אישיים.
+                """
+                <div class="hero-box">
+                    <h1 class="hero-title">
+                        כמה אפשר לחסוך <span class="hero-accent">בחשבון החשמל?</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        העלו את קובץ נתוני הצריכה מחברת החשמל, ובתוך שניות נדרג עבורכם
+                        את המסלולים הכי משתלמים עבורכם, וכמה תחסכו בכול אחד מהם.
+                    </p>
+                </div>
+
+                <div class="intro-grid">
+                    <div class="intro-card">
+                        <div class="intro-head">למה בכלל לעבור ספק?</div>
+                        <p class="intro-body">
+                            החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
+                            בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
+                            הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
+                        </p>
                     </div>
+                    <div class="intro-card">
+                        <div class="intro-head">מה צריך וכמה זמן זה לוקח?</div>
+                        <p class="intro-body">
+                            למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
+                            אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
+                            ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
+                        </p>
+                    </div>
+                    <div class="intro-card renters">
+                        <div class="intro-head">שוכרים? גם אתם יכולים לעבור</div>
+                        <p class="intro-body">
+                            אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
+                            יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
+                            את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="intro-mobile">
+                    <details class="intro-acc">
+                        <summary><span>למה בכלל לעבור ספק?</span></summary>
+                        <p class="intro-acc-body">
+                            החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
+                            בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
+                            הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
+                        </p>
+                    </details>
+                    <details class="intro-acc">
+                        <summary><span>מה צריך וכמה זמן זה לוקח?</span></summary>
+                        <p class="intro-acc-body">
+                            למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
+                            אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
+                            ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
+                        </p>
+                    </details>
+                    <details class="intro-acc renters">
+                        <summary><span>שוכרים? גם אתם יכולים לעבור</span></summary>
+                        <p class="intro-acc-body">
+                            אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
+                            יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
+                            את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
+                        </p>
+                    </details>
                 </div>
                 """
             ),
             unsafe_allow_html=True,
         )
+
+        _, center_col, _ = st.columns([0.9, 5.8, 0.9])
+        with center_col:
+            if st.button(
+                "לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות",
+                type="tertiary",
+                use_container_width=True,
+            ):
+                st.session_state.guide_step = 0
+                show_iec_guide()
+
+            uploaded_file = st.file_uploader(
+                "העלו כאן את קובץ הצריכה מחברת החשמל",
+                type=["csv", "xlsx", "xls"],
+            )
+
+            st.markdown(
+                clean_html(
+                    f"""
+                    <div class="privacy-strip">
+                        <span class="privacy-icon">{LOCK_SVG}</span>
+                        <div>
+                            <b>אנחנו שומרים על הפרטיות שלכם:</b>
+                            חוששים להעלות קובץ עם פרטים אישיים? אפשר למחוק לחלוטין את השורות הראשונות מהקובץ
+                            (שם, כתובת ומספר חוזה) לפני ההעלאה — הקוד בנוי להתעלם מהן אוטומטית,
+                            וכמובן אינו שומר את הקובץ או שום פרט אישי שלכם.
+                        </div>
+                    </div>
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
 
     if uploaded_file is not None:
         file_key = f"{uploaded_file.name}_{uploaded_file.size}"
@@ -1896,52 +1997,57 @@ def render_home_page(plans, settings):
         profile = st.session_state.profile
         top_3 = all_ranked[:3]
 
-        st.markdown(
-            clean_html(
-                f"""
-                <div class="res-head">
-                    <h2>שלושת המסלולים המשתלמים ביותר עבורכם</h2>
-                    <span class="res-meta-pill">מבוסס על {profile.days_covered} ימי צריכה בפועל</span>
-                </div>
-                """
-            ),
-            unsafe_allow_html=True,
-        )
-
-        render_top_three(top_3, profile.days_covered)
-
-        if top_3:
-            render_fun_purchase_box(top_3[0][0])
-
-        render_heatmap(profile)
-
-        # תעריף הבסיס בלבד (ללא תאריך עדכון)
-        st.markdown(
-            clean_html(
-                f"""
-                <div class="bottom-tariff-wrap">
-                    <div class="tariff-pill">
-                        תעריף בסיס לחישוב: ₪{settings['price_for_kwh']} לקוט״ש
+        # אזור 3: 3 המקומות הראשונים + כוח קנייה + Heatmap
+        with st.container():
+            st.markdown('<div class="zone-marker zone-results"></div>', unsafe_allow_html=True)
+            st.markdown(
+                clean_html(
+                    f"""
+                    <div class="res-head">
+                        <h2>שלושת המסלולים המשתלמים ביותר עבורכם</h2>
+                        <span class="res-meta-pill">מבוסס על {profile.days_covered} ימי צריכה בפועל</span>
                     </div>
-                </div>
-                """
-            ),
-            unsafe_allow_html=True,
-        )
-
-        _, btn_col, _ = st.columns([2, 2.2, 2])
-        with btn_col:
-            btn_label = (
-                "הסתר את הרשימה המלאה"
-                if st.session_state.show_all_results
-                else "לרשימה המלאה של תוכניות"
+                    """
+                ),
+                unsafe_allow_html=True,
             )
-            if st.button(btn_label, use_container_width=True):
-                st.session_state.show_all_results = not st.session_state.show_all_results
-                st.rerun()
 
-        if st.session_state.show_all_results:
-            render_ranked_list(all_ranked)
+            render_top_three(top_3, profile.days_covered)
+
+            if top_3:
+                render_fun_purchase_box(top_3[0][0])
+
+            render_heatmap(profile)
+
+        # אזור 4: תעריף + כפתור וטבלת כל המסלולים לפי הנחה
+        with st.container():
+            st.markdown('<div class="zone-marker zone-table"></div>', unsafe_allow_html=True)
+            st.markdown(
+                clean_html(
+                    f"""
+                    <div class="bottom-tariff-wrap">
+                        <div class="tariff-pill">
+                            תעריף בסיס לחישוב: ₪{settings['price_for_kwh']} לקוט״ש
+                        </div>
+                    </div>
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
+
+            _, btn_col, _ = st.columns([2, 2.4, 2])
+            with btn_col:
+                btn_label = (
+                    "הסתר את הרשימה המלאה"
+                    if st.session_state.show_all_results
+                    else "לרשימה המלאה של תוכניות"
+                )
+                if st.button(btn_label, use_container_width=True):
+                    st.session_state.show_all_results = not st.session_state.show_all_results
+                    st.rerun()
+
+            if st.session_state.show_all_results:
+                render_ranked_list(all_ranked)
 
 
 # --- טבלת הקטלוג (לתצוגת שורות) ---
@@ -1995,67 +2101,69 @@ def render_catalog_table(filtered_plans):
     st.markdown(clean_html(table_html), unsafe_allow_html=True)
 
 
-# --- מסך קטלוג כל התוכניות (כרטיסיות / טבלה + סינון חברה ומתגי מועדון) ---
+# --- מסך קטלוג כל התוכניות (אזור סינון/מיון + אזור תוצאות) ---
 def render_catalog_page(plans):
-    st.markdown(
-        clean_html(
-            """
-            <div class="catalog-hero">
-                <h1 class="catalog-title">כל תוכניות החשמל בשוק</h1>
-                <p class="catalog-subtitle">
-                    סקירה של כל הספקים, ההנחות ושעות הזכאות — ללא צורך בהעלאת קובץ.
-                </p>
-            </div>
-            """
-        ),
-        unsafe_allow_html=True,
-    )
-
-    filter_col, _, view_cards_col, view_table_col = st.columns(
-        [2.6, 1.4, 1.1, 1.1], vertical_alignment="bottom"
-    )
-    with filter_col:
-        providers = ["כל החברות"] + sorted({p.provider for p in plans})
-        selected_provider = st.selectbox("סינון לפי חברה:", providers)
-    with view_cards_col:
-        if st.button(
-            "כרטיסיות",
-            key="view_cards",
-            type="primary" if st.session_state.catalog_view == "cards" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.catalog_view = "cards"
-            st.rerun()
-    with view_table_col:
-        if st.button(
-            "טבלה",
-            key="view_table",
-            type="primary" if st.session_state.catalog_view == "table" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.catalog_view = "table"
-            st.rerun()
-
-    # מתגים דינמיים עבור תנאי חברות (למשל אמישראגז, HOT וכד')
-    memberships = sorted(
-        {p.membership_req.strip() for p in plans if p.membership_req and p.membership_req.strip()}
-    )
-    allowed_memberships = set()
-    if memberships:
+    # אזור 2 בקטלוג: כותרת + סינון ומיון + מתגי חברות מועדון
+    with st.container():
+        st.markdown('<div class="zone-marker zone-cat-filter"></div>', unsafe_allow_html=True)
         st.markdown(
-            '<div class="filter-section-label">מסלולים בלעדיים ללקוחות קיימים (הפעילו אם אתם חברים):</div>',
+            clean_html(
+                """
+                <div class="catalog-hero">
+                    <h1 class="catalog-title">כל תוכניות החשמל בשוק</h1>
+                    <p class="catalog-subtitle">
+                        סקירה של כל הספקים, ההנחות ושעות הזכאות — ללא צורך בהעלאת קובץ.
+                    </p>
+                </div>
+                """
+            ),
             unsafe_allow_html=True,
         )
-        toggle_cols = st.columns(min(len(memberships), 4))
-        for idx, member_name in enumerate(memberships):
-            with toggle_cols[idx % len(toggle_cols)]:
-                is_member = st.toggle(
-                    f"חבר/לקוח {member_name}",
-                    key=f"member_toggle_{member_name}",
-                    value=False,
-                )
-                if is_member:
-                    allowed_memberships.add(member_name)
+
+        filter_col, _, view_cards_col, view_table_col = st.columns(
+            [2.6, 1.4, 1.1, 1.1], vertical_alignment="bottom"
+        )
+        with filter_col:
+            providers = ["כל החברות"] + sorted({p.provider for p in plans})
+            selected_provider = st.selectbox("סינון לפי חברה:", providers)
+        with view_cards_col:
+            if st.button(
+                "כרטיסיות",
+                key="view_cards",
+                type="primary" if st.session_state.catalog_view == "cards" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.catalog_view = "cards"
+                st.rerun()
+        with view_table_col:
+            if st.button(
+                "טבלה",
+                key="view_table",
+                type="primary" if st.session_state.catalog_view == "table" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.catalog_view = "table"
+                st.rerun()
+
+        memberships = sorted(
+            {p.membership_req.strip() for p in plans if p.membership_req and p.membership_req.strip()}
+        )
+        allowed_memberships = set()
+        if memberships:
+            st.markdown(
+                '<div class="filter-section-label">מסלולים בלעדיים ללקוחות קיימים (הפעילו אם אתם חברים):</div>',
+                unsafe_allow_html=True,
+            )
+            toggle_cols = st.columns(min(len(memberships), 4))
+            for idx, member_name in enumerate(memberships):
+                with toggle_cols[idx % len(toggle_cols)]:
+                    is_member = st.toggle(
+                        f"חבר/לקוח {member_name}",
+                        key=f"member_toggle_{member_name}",
+                        value=False,
+                    )
+                    if is_member:
+                        allowed_memberships.add(member_name)
 
     filtered_plans = [
         p
@@ -2068,70 +2176,73 @@ def render_catalog_page(plans):
         )
     ]
 
-    st.markdown(
-        f'<div class="catalog-count">מציג {len(filtered_plans)} מתוך {len(plans)} מסלולים</div>',
-        unsafe_allow_html=True,
-    )
-
-    if not filtered_plans:
+    # אזור 3 בקטלוג: תוצאות (כרטיסיות או טבלה)
+    with st.container():
+        st.markdown('<div class="zone-marker zone-cat-results"></div>', unsafe_allow_html=True)
         st.markdown(
-            clean_html(
-                """
-                <div class="catalog-empty">
-                    לא נמצאו תוכניות תואמות לסינון הנוכחי. אם מדובר במסלול בלעדי ללקוחות מועדון,
-                    הפעילו את המתג המתאים למעלה.
-                </div>
-                """
-            ),
+            f'<div class="catalog-count">מציג {len(filtered_plans)} מתוך {len(plans)} מסלולים</div>',
             unsafe_allow_html=True,
         )
-        return
 
-    if st.session_state.catalog_view == "table":
-        render_catalog_table(filtered_plans)
-        return
-
-    cards_html = []
-    for plan in filtered_plans:
-        provider = html.escape(plan.provider)
-        name = html.escape(plan.name)
-        discount_txt = html.escape(format_discount(plan))
-        schedule_txt = html.escape(format_schedule_hebrew(plan))
-
-        req_html = (
-            f'<div><span class="req-tag">לחברי {html.escape(plan.membership_req)} בלבד</span></div>'
-            if plan.membership_req
-            else ""
-        )
-        notes_html = (
-            f'<div class="catalog-notes">{html.escape(plan.notes)}</div>'
-            if plan.notes
-            else ""
-        )
-
-        cards_html.append(
-            f"""
-            <div class="catalog-card">
-                <div class="catalog-top">
-                    <div>
-                        <div class="catalog-provider">{provider}</div>
-                        <div class="catalog-name">{name}</div>
+        if not filtered_plans:
+            st.markdown(
+                clean_html(
+                    """
+                    <div class="catalog-empty">
+                        לא נמצאו תוכניות תואמות לסינון הנוכחי. אם מדובר במסלול בלעדי ללקוחות מועדון,
+                        הפעילו את המתג המתאים למעלה.
                     </div>
-                    <div class="discount-badge">{discount_txt}</div>
-                </div>
-                <div class="catalog-body">
-                    <div class="schedule-row"><b>מתי ההנחה תקפה:</b> {schedule_txt}</div>
-                    {req_html}
-                    {notes_html}
-                </div>
-            </div>
-            """
-        )
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
+            return
 
-    st.markdown(
-        clean_html(f'<div class="catalog-grid">{"".join(cards_html)}</div>'),
-        unsafe_allow_html=True,
-    )
+        if st.session_state.catalog_view == "table":
+            render_catalog_table(filtered_plans)
+            return
+
+        cards_html = []
+        for plan in filtered_plans:
+            provider = html.escape(plan.provider)
+            name = html.escape(plan.name)
+            discount_txt = html.escape(format_discount(plan))
+            schedule_txt = html.escape(format_schedule_hebrew(plan))
+
+            req_html = (
+                f'<div><span class="req-tag">לחברי {html.escape(plan.membership_req)} בלבד</span></div>'
+                if plan.membership_req
+                else ""
+            )
+            notes_html = (
+                f'<div class="catalog-notes">{html.escape(plan.notes)}</div>'
+                if plan.notes
+                else ""
+            )
+
+            cards_html.append(
+                f"""
+                <div class="catalog-card">
+                    <div class="catalog-top">
+                        <div>
+                            <div class="catalog-provider">{provider}</div>
+                            <div class="catalog-name">{name}</div>
+                        </div>
+                        <div class="discount-badge">{discount_txt}</div>
+                    </div>
+                    <div class="catalog-body">
+                        <div class="schedule-row"><b>מתי ההנחה תקפה:</b> {schedule_txt}</div>
+                        {req_html}
+                        {notes_html}
+                    </div>
+                </div>
+                """
+            )
+
+        st.markdown(
+            clean_html(f'<div class="catalog-grid">{"".join(cards_html)}</div>'),
+            unsafe_allow_html=True,
+        )
 
 
 # --- הרצת האפליקציה ---
