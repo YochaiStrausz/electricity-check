@@ -392,11 +392,12 @@ st.markdown(
             font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             color: {THEME["text"]};
         }}
-        p, h4, h5, h6, td, th, li, label, button, input, textarea, a, span {{
-            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        /* --- יישור קו גורף: Assistant לכל טקסט באתר (טבלאות, כרטיסיות, תפריטים, div ו-b) --- */
+        :where(.stApp, [data-testid="stDialog"], [data-baseweb="popover"]) :where(*:not([data-testid="stIconMaterial"])) {{
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         }}
 
-        /* --- פונט Suez One לכל הכותרות --- */
+        /* --- פונט Suez One לכל הכותרות (גובר אוטומטית על הכלל הגורף) --- */
         h1, h2, h3,
         .hero-title, .hero-title span,
         .catalog-title,
@@ -407,6 +408,7 @@ st.markdown(
         .w-prov,
         .r-prov,
         .catalog-provider,
+        .privacy-strip b,
         [data-testid="stDialog"] h1,
         [data-testid="stDialog"] h2,
         [data-testid="stDialog"] h3 {{
@@ -614,7 +616,7 @@ st.markdown(
             border-bottom: 4px solid {THEME["guide_btn_lip"]} !important;
             color: {THEME["guide_btn_text"]} !important;
             font-weight: 700 !important;
-            font-size: 1rem !important;
+            font-size: 1.05rem !important;
             line-height: 1.48 !important;
             border-radius: 12px !important;
             padding: 0.72rem 1.2rem !important;
@@ -648,7 +650,8 @@ st.markdown(
             color: {THEME["guide_btn_text"]} !important;
             text-decoration: underline !important;
             text-underline-offset: 4px !important;
-            text-decoration-thickness: 1.5px !important;
+            font-size: inherit !important;
+            text-decoration-thickness: 1px !important;
             text-decoration-color: {THEME["guide_btn_underline"]} !important;
             margin: 0 !important;
             line-height: 1.48 !important;
@@ -1476,7 +1479,7 @@ st.markdown(
             .stButton button[kind="tertiary"],
             .stButton button[data-testid="stBaseButton-tertiary"],
             .stButton button[data-testid="baseButton-tertiary"] {{
-                font-size: 0.94rem !important;
+                font-size: 1.05rem !important;
                 line-height: 1.48 !important;
                 padding: 0.72rem 0.9rem !important;
                 border-radius: 12px !important;
@@ -2142,7 +2145,7 @@ def render_home_page(plans, settings):
         _, center_col, _ = st.columns([0.9, 5.8, 0.9])
         with center_col:
             if st.button(
-                "לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות ←",
+                "לא בטוחים איך מוציאים את הקובץ מחברת החשמל? למדריך לחצו כאן ←",
                 type="tertiary",
                 use_container_width=True,
             ):
