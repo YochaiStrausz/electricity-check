@@ -139,11 +139,12 @@ def clean_html(raw: str) -> str:
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
-# --- פלטת צבעים: מקטעים מלאים מקצה לקצה במצב יום, רקע אחיד במצב כהה ---
+# --- פלטת צבעים: מקטעים מלאים מקצה לקצה במצב יום (בהיר ← #CAF0F8 ← #90E0EF ← #00B4D8), רקע אחיד במצב כהה ---
 IS_DARK = st.session_state.dark_mode
 
 if IS_DARK:
     THEME = {
+        "color_scheme": "dark",
         "bg": "#0b1120",
         "zone_nav_bg": "transparent",
         "zone_hero_bg": "transparent",
@@ -168,10 +169,15 @@ if IS_DARK:
         "btn_sec_bg": "#131f35",
         "btn_sec_hover": "#1b2a46",
         "btn_sec_border": "#334155",
-        "guide_btn_bg": "#163054",
-        "guide_btn_hover": "#1d3d69",
+        "theme_btn_bg": "#131f35",
+        "theme_btn_hover": "#1b2a46",
+        "theme_btn_border": "#334155",
+        "guide_btn_bg": "#0284c7",
+        "guide_btn_hover": "#0369a1",
         "guide_btn_border": "#38bdf8",
-        "guide_btn_text": "#e0f2fe",
+        "guide_btn_lip": "#0c4a6e",
+        "guide_btn_text": "#ffffff",
+        "guide_btn_shadow": "0 6px 18px rgba(2, 132, 199, 0.34)",
         "upload_btn_bg": "#2563eb",
         "upload_btn_hover": "#1d4ed8",
         "upload_btn_text": "#ffffff",
@@ -221,36 +227,43 @@ if IS_DARK:
     }
 else:
     THEME = {
-        "bg": "#90E0EF",
-        # פלטת 4 אזורי היום מקצה לקצה
-        "zone_nav_bg": "#CAF0F8",
-        "zone_hero_bg": "#90E0EF",
-        "zone_results_bg": "#00B4D8",
-        "zone_table_bg": "#0077B6",
-        "zone_cat_filter_bg": "#90E0EF",
-        "zone_cat_results_bg": "#00B4D8",
-        "nav_border_bottom": "none",
-        # טקסט ומשטחים מותאמים לניגודיות גבוהה על כל אחד מהגוונים
+        "color_scheme": "light",
+        "bg": "#CAF0F8",
+        # פלטת 4 אזורי היום לאחר ההזחה (ירושה כלפי מטה)
+        "zone_nav_bg": "#E6F8FC",
+        "zone_hero_bg": "#CAF0F8",
+        "zone_results_bg": "#90E0EF",
+        "zone_table_bg": "#00B4D8",
+        "zone_cat_filter_bg": "#CAF0F8",
+        "zone_cat_results_bg": "#90E0EF",
+        "nav_border_bottom": "1px solid #bce8f4",
+        # טקסט ומשטחים מותאמים לניגודיות גבוהה והפרדה ברורה מול הרקעים החדשים
         "text": "#03045E",
         "text_body": "#0a2a4a",
         "text_muted": "#1f4e78",
-        "hero_accent": "#005f99",
+        "hero_accent": "#0077B6",
         "res_heading_color": "#03045E",
         "cat_count_color": "#03045E",
         "surface": "#ffffff",
         "surface_soft": "#f1f9fc",
-        "border": "#7ac8de",
+        "border": "#88cfe2",
         "border_strong": "#0077B6",
-        "card_shadow": "0 6px 18px rgba(3, 4, 94, 0.12)",
+        "card_shadow": "0 5px 15px rgba(3, 4, 94, 0.10)",
         "accent": "#0077B6",
         "accent_hover": "#023e8a",
         "btn_sec_bg": "#ffffff",
-        "btn_sec_hover": "#eef9fc",
-        "btn_sec_border": "#66bed6",
-        "guide_btn_bg": "#023e8a",
-        "guide_btn_hover": "#03045E",
+        "btn_sec_hover": "#eff9fc",
+        "btn_sec_border": "#7ac8de",
+        "theme_btn_bg": "#ffffff",
+        "theme_btn_hover": "#fff9db",
+        "theme_btn_border": "#7ac8de",
+        # כפתור המדריך: בולט, לחיץ ועם פס תחתון תלת-ממדי
+        "guide_btn_bg": "#0077B6",
+        "guide_btn_hover": "#023e8a",
         "guide_btn_border": "#023e8a",
+        "guide_btn_lip": "#03045E",
         "guide_btn_text": "#ffffff",
+        "guide_btn_shadow": "0 6px 16px rgba(2, 62, 138, 0.24)",
         "upload_btn_bg": "#CAF0F8",
         "upload_btn_hover": "#90E0EF",
         "upload_btn_text": "#03045E",
@@ -264,7 +277,7 @@ else:
         "winner_bg": "#03045E",
         "winner_border": "#03045E",
         "fun_box_bg": "#ffffff",
-        "fun_box_border": "#023e8a",
+        "fun_box_border": "#0077B6",
         "fun_box_accent": "#03045E",
         "fun_box_text": "#03045E",
         "table_hover": "#eef8fc",
@@ -299,22 +312,22 @@ else:
         "cb_x_color": "#ffffff",
     }
 
-# המשך חלק של צבע התחתית של המסך במצב בהיר (אם העמוד קצר מגובה החלון)
+# המשך חלק של צבע התחתית של המסך במצב בהיר (לפי האזור האחרון שמוצג)
 LIGHT_PAGE_BG_CSS = (
     ""
     if IS_DARK
     else """
         .stApp:has(.zone-hero),
         [data-testid="stAppViewContainer"]:has(.zone-hero) {
-            background-color: #90E0EF;
+            background-color: #CAF0F8;
         }
         .stApp:has(.zone-table),
         [data-testid="stAppViewContainer"]:has(.zone-table) {
-            background-color: #0077B6;
+            background-color: #00B4D8;
         }
         .stApp:has(.zone-cat-results),
         [data-testid="stAppViewContainer"]:has(.zone-cat-results) {
-            background-color: #00B4D8;
+            background-color: #90E0EF;
         }
     """
 )
@@ -340,8 +353,8 @@ st.markdown(
             pointer-events: none !important;
         }}
 
-        /* --- בסיס, פונט Assistant לטקסט ו-RTL --- */
-        html, body, .stApp,
+        /* --- בסיס, פונט Assistant לטקסט, color-scheme ו-RTL --- */
+        :root, html, body, .stApp,
         [data-testid="stAppViewContainer"],
         [data-testid="stMain"],
         [data-testid="stDialog"],
@@ -349,6 +362,7 @@ st.markdown(
         [data-testid="stSelectbox"],
         [data-baseweb="select"],
         [data-baseweb="popover"] {{
+            color-scheme: {THEME["color_scheme"]} !important;
             direction: rtl !important;
             text-align: right !important;
             font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -501,69 +515,106 @@ st.markdown(
             gap: 0.85rem !important;
         }}
 
-        /* --- כפתורים של Streamlit --- */
-        .stButton > button {{
+        /* --- כפתורים של Streamlit (ללא > כדי לתפוס גם כפתורים עטופים ב-tooltip) --- */
+        .stButton button {{
             border-radius: 10px !important;
             font-weight: 700 !important;
             font-size: 0.98rem !important;
             padding: 0.48rem 1rem !important;
-            transition: background-color 0.15s ease, border-color 0.15s ease !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease !important;
             height: auto !important;
             min-height: 0 !important;
             line-height: 1.38 !important;
         }}
-        .stButton > button[kind="primary"],
-        .stButton > button[data-testid="stBaseButton-primary"] {{
+        .stButton button[kind="primary"],
+        .stButton button[data-testid="stBaseButton-primary"],
+        .stButton button[data-testid="baseButton-primary"] {{
+            background-color: {THEME["accent"]} !important;
             background: {THEME["accent"]} !important;
             border: 1.5px solid {THEME["accent"]} !important;
             color: #ffffff !important;
         }}
-        .stButton > button[kind="primary"]:hover,
-        .stButton > button[data-testid="stBaseButton-primary"]:hover {{
+        .stButton button[kind="primary"]:hover,
+        .stButton button[data-testid="stBaseButton-primary"]:hover,
+        .stButton button[data-testid="baseButton-primary"]:hover {{
+            background-color: {THEME["accent_hover"]} !important;
             background: {THEME["accent_hover"]} !important;
             border-color: {THEME["accent_hover"]} !important;
         }}
-        .stButton > button[kind="secondary"],
-        .stButton > button[data-testid="stBaseButton-secondary"] {{
+        .stButton button[kind="secondary"],
+        .stButton button[data-testid="stBaseButton-secondary"],
+        .stButton button[data-testid="baseButton-secondary"] {{
+            background-color: {THEME["btn_sec_bg"]} !important;
             background: {THEME["btn_sec_bg"]} !important;
             border: 1.5px solid {THEME["btn_sec_border"]} !important;
             color: {THEME["text"]} !important;
         }}
-        .stButton > button[kind="secondary"]:hover,
-        .stButton > button[data-testid="stBaseButton-secondary"]:hover {{
+        .stButton button[kind="secondary"]:hover,
+        .stButton button[data-testid="stBaseButton-secondary"]:hover,
+        .stButton button[data-testid="baseButton-secondary"]:hover {{
             border-color: {THEME["accent"]} !important;
+            background-color: {THEME["btn_sec_hover"]} !important;
             background: {THEME["btn_sec_hover"]} !important;
         }}
 
-        /* --- מלבן לחיץ למדריך מעל תיבת ההעלאה (שתי שורות מלאות בלי חיתוך) --- */
-        .stButton > button[kind="tertiary"],
-        .stButton > button[data-testid="stBaseButton-tertiary"] {{
+        /* --- כפתור יום/לילה: צבע בהיר/כהה מדויק גם במובייל ובמצבי focus/active --- */
+        .st-key-nav_theme button,
+        .st-key-nav_theme button:focus,
+        .st-key-nav_theme button:focus-visible,
+        .st-key-nav_theme button:active {{
+            background-color: {THEME["theme_btn_bg"]} !important;
+            background: {THEME["theme_btn_bg"]} !important;
+            border: 1.5px solid {THEME["theme_btn_border"]} !important;
+            color: {THEME["text"]} !important;
+            box-shadow: 0 2px 6px rgba(3, 4, 94, 0.10) !important;
+        }}
+        .st-key-nav_theme button:hover {{
+            background-color: {THEME["theme_btn_hover"]} !important;
+            background: {THEME["theme_btn_hover"]} !important;
+            border-color: {THEME["accent"]} !important;
+        }}
+        .st-key-nav_theme button,
+        .st-key-nav_theme button * {{
+            font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Assistant', sans-serif !important;
+            font-size: 1.08rem !important;
+            line-height: 1.25 !important;
+        }}
+
+        /* --- כפתור מדריך בולט מעל תיבת ההעלאה (כפתור לחיץ עם פס תחתון תלת-ממדי + 2 שורות מלאות) --- */
+        .stButton button[kind="tertiary"],
+        .stButton button[data-testid="stBaseButton-tertiary"],
+        .stButton button[data-testid="baseButton-tertiary"] {{
+            background-color: {THEME["guide_btn_bg"]} !important;
             background: {THEME["guide_btn_bg"]} !important;
             border: 1.5px solid {THEME["guide_btn_border"]} !important;
+            border-bottom: 4px solid {THEME["guide_btn_lip"]} !important;
             color: {THEME["guide_btn_text"]} !important;
             font-weight: 700 !important;
             font-size: 1rem !important;
             line-height: 1.48 !important;
             border-radius: 12px !important;
-            padding: 0.72rem 1.15rem !important;
-            margin: 0 auto 10px auto !important;
+            padding: 0.72rem 1.2rem !important;
+            margin: 0 auto 12px auto !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
             width: 100% !important;
             height: auto !important;
-            min-height: 48px !important;
+            min-height: 50px !important;
             text-align: center !important;
-            text-decoration: none !important;
+            cursor: pointer !important;
             white-space: normal !important;
             overflow: visible !important;
             text-overflow: clip !important;
-            box-shadow: {THEME["card_shadow"]} !important;
+            box-shadow: {THEME["guide_btn_shadow"]} !important;
+            transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease !important;
         }}
-        .stButton > button[kind="tertiary"] *,
-        .stButton > button[data-testid="stBaseButton-tertiary"] *,
-        .stButton > button[kind="tertiary"] p,
-        .stButton > button[data-testid="stBaseButton-tertiary"] p {{
+        .stButton button[kind="tertiary"] *,
+        .stButton button[data-testid="stBaseButton-tertiary"] *,
+        .stButton button[data-testid="baseButton-tertiary"] *,
+        .stButton button[kind="tertiary"] p,
+        .stButton button[data-testid="stBaseButton-tertiary"] p,
+        .stButton button[data-testid="baseButton-tertiary"] p {{
             white-space: normal !important;
             overflow: visible !important;
             text-overflow: clip !important;
@@ -571,12 +622,26 @@ st.markdown(
             overflow-wrap: break-word !important;
             text-align: center !important;
             color: {THEME["guide_btn_text"]} !important;
+            text-decoration: underline !important;
+            text-underline-offset: 4px !important;
+            text-decoration-thickness: 1.5px !important;
+            text-decoration-color: rgba(255, 255, 255, 0.72) !important;
             margin: 0 !important;
             line-height: 1.48 !important;
         }}
-        .stButton > button[kind="tertiary"]:hover,
-        .stButton > button[data-testid="stBaseButton-tertiary"]:hover {{
+        .stButton button[kind="tertiary"]:hover,
+        .stButton button[data-testid="stBaseButton-tertiary"]:hover,
+        .stButton button[data-testid="baseButton-tertiary"]:hover {{
+            background-color: {THEME["guide_btn_hover"]} !important;
             background: {THEME["guide_btn_hover"]} !important;
+            transform: translateY(-1px) !important;
+        }}
+        .stButton button[kind="tertiary"]:active,
+        .stButton button[data-testid="stBaseButton-tertiary"]:active,
+        .stButton button[data-testid="baseButton-tertiary"]:active {{
+            transform: translateY(2px) !important;
+            border-bottom-width: 2px !important;
+            box-shadow: 0 2px 6px rgba(3, 4, 94, 0.2) !important;
         }}
 
         /* --- ריבוע לחיץ עם X בפנים לכפתורי חברות מועדון (st.checkbox) --- */
@@ -787,6 +852,7 @@ st.markdown(
             border-color: {THEME["accent_hover"]} !important;
         }}
         [data-testid="stFileUploaderDropzone"] button {{
+            background-color: {THEME["upload_btn_bg"]} !important;
             background: {THEME["upload_btn_bg"]} !important;
             color: {THEME["upload_btn_text"]} !important;
             border: 1.5px solid {THEME["dropzone_border"]} !important;
@@ -801,6 +867,7 @@ st.markdown(
             color: {THEME["upload_btn_text"]} !important;
         }}
         [data-testid="stFileUploaderDropzone"] button:hover {{
+            background-color: {THEME["upload_btn_hover"]} !important;
             background: {THEME["upload_btn_hover"]} !important;
         }}
 
@@ -1080,7 +1147,7 @@ st.markdown(
             align-items: center;
             gap: 8px;
             background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
+            border: 1.5px solid {THEME["border_strong"]};
             border-radius: 10px;
             padding: 7px 16px;
             font-size: 0.94rem;
@@ -1363,7 +1430,7 @@ st.markdown(
                 width: 48px !important;
                 min-width: 48px !important;
             }}
-            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) .stButton > button {{
+            [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .zone-nav) .stButton button {{
                 padding: 0.44rem 0.55rem !important;
                 font-size: 0.88rem !important;
                 white-space: nowrap !important;
@@ -1383,12 +1450,13 @@ st.markdown(
             .intro-mobile {{ display: flex !important; }}
 
             /* כפתור מדריך מלבני דו-שורתי במובייל — ללא שלוש נקודות */
-            .stButton > button[kind="tertiary"],
-            .stButton > button[data-testid="stBaseButton-tertiary"] {{
+            .stButton button[kind="tertiary"],
+            .stButton button[data-testid="stBaseButton-tertiary"],
+            .stButton button[data-testid="baseButton-tertiary"] {{
                 font-size: 0.94rem !important;
                 line-height: 1.48 !important;
                 padding: 0.72rem 0.9rem !important;
-                border-radius: 10px !important;
+                border-radius: 12px !important;
             }}
             [data-testid="stFileUploaderDropzone"] {{
                 padding: 16px 14px !important;
@@ -1749,7 +1817,7 @@ def show_iec_guide():
         )
 
 
-# --- אזור 1 (#CAF0F8 במצב יום): סרגל ניווט עליון ---
+# --- אזור 1 (#E6F8FC במצב יום): סרגל ניווט עליון ---
 def render_top_nav():
     with st.container():
         st.markdown('<div class="zone-marker zone-nav"></div>', unsafe_allow_html=True)
@@ -1775,9 +1843,12 @@ def render_top_nav():
                 st.session_state.page = "catalog"
                 st.rerun()
         with theme_col:
-            # במצב לילה: כפתור חשוך עם ירח; במצב יום: כפתור מואר עם שמש
             toggle_icon = "🌙" if st.session_state.dark_mode else "☀️"
-            toggle_help = "מצב לילה (לחצו למעבר למצב יום)" if st.session_state.dark_mode else "מצב יום (לחצו למעבר למצב לילה)"
+            toggle_help = (
+                "מצב לילה (לחצו למעבר למצב יום)"
+                if st.session_state.dark_mode
+                else "מצב יום (לחצו למעבר למצב לילה)"
+            )
             if st.button(
                 toggle_icon,
                 key="nav_theme",
@@ -1971,7 +2042,7 @@ def render_ranked_list(all_ranked):
 
 # --- מסך ראשי ---
 def render_home_page(plans, settings):
-    # אזור 2 (#90E0EF במצב יום): כותרת, מידע והעלאת הקובץ
+    # אזור 2 (#CAF0F8 במצב יום): כותרת, מידע והעלאת הקובץ
     with st.container():
         st.markdown('<div class="zone-marker zone-hero"></div>', unsafe_allow_html=True)
         st.markdown(
@@ -2048,7 +2119,7 @@ def render_home_page(plans, settings):
         _, center_col, _ = st.columns([0.9, 5.8, 0.9])
         with center_col:
             if st.button(
-                "לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות",
+                "לא בטוחים איך משיגים את המידע מחברת החשמל? ככה עושים את זה בפחות מ-2 דקות ←",
                 type="tertiary",
                 use_container_width=True,
             ):
@@ -2103,7 +2174,7 @@ def render_home_page(plans, settings):
         profile = st.session_state.profile
         top_3 = all_ranked[:3]
 
-        # אזור 3 (#00B4D8 במצב יום): 3 המקומות הראשונים + כוח קנייה + Heatmap
+        # אזור 3 (#90E0EF במצב יום): 3 המקומות הראשונים + כוח קנייה + Heatmap
         with st.container():
             st.markdown('<div class="zone-marker zone-results"></div>', unsafe_allow_html=True)
             st.markdown(
@@ -2125,7 +2196,7 @@ def render_home_page(plans, settings):
 
             render_heatmap(profile)
 
-        # אזור 4 (#0077B6 במצב יום): תעריף + כפתור וטבלת כל המסלולים לפי הנחה
+        # אזור 4 (#00B4D8 במצב יום): תעריף + כפתור וטבלת כל המסלולים לפי הנחה
         with st.container():
             st.markdown('<div class="zone-marker zone-table"></div>', unsafe_allow_html=True)
             st.markdown(
@@ -2208,7 +2279,7 @@ def render_catalog_table(filtered_plans):
     st.markdown(clean_html(table_html), unsafe_allow_html=True)
 
 
-# --- מסך קטלוג כל התוכניות (אזור 2 #90E0EF + אזור 3 #00B4D8 במצב יום) ---
+# --- מסך קטלוג כל התוכניות (אזור 2 #CAF0F8 + אזור 3 #90E0EF במצב יום) ---
 def render_catalog_page(plans):
     with st.container():
         st.markdown('<div class="zone-marker zone-cat-filter"></div>', unsafe_allow_html=True)
