@@ -2217,6 +2217,16 @@ def render_home_page(plans, settings):
 
             render_top_three(top_3, profile.days_covered)
 
+            st.markdown(
+                clean_html(
+                    f"""
+                    <div style="margin-top: 10px; font-size: 0.9rem; font-weight: 600; color: {THEME['text_body']}; line-height: 1.5; text-align: right;">
+                        * הסכומים המוצגים הם הערכה שנתית משוערת לצורכי השוואה בלבד ואינם מהווים התחייבות (ההנחה חלה על רכיב הצריכה בלבד; יש לבדוק את תנאי המסלול המלאים מול הספק לפני ההצטרפות).
+                    </div>
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
             if top_3:
                 render_fun_purchase_box(top_3[0][0])
 
