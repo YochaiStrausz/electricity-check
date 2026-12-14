@@ -172,7 +172,6 @@ if IS_DARK:
         "theme_btn_bg": "#131f35",
         "theme_btn_hover": "#1b2a46",
         "theme_btn_border": "#334155",
-        # כפתור המדריך: בהיר ונקי על הרקע הכהה עם פס תחתון לחיץ
         "guide_btn_bg": "#1e3a5f",
         "guide_btn_hover": "#254a7a",
         "guide_btn_border": "#38bdf8",
@@ -188,7 +187,6 @@ if IS_DARK:
         "dropzone_border": "#38bdf8",
         "savings_green": "#34d399",
         "hm_scale_grad": "linear-gradient(270deg, #1e293b 0%, #1d4ed8 28%, #14b8a6 55%, #facc15 80%, #f5b800 100%)",
-        # כרטיס מנצח בזהב (#F9DC5C) עם ניגודיות חדה
         "winner_bg": "#F9DC5C",
         "winner_border": "#d9a91f",
         "winner_text": "#0f172a",
@@ -241,7 +239,6 @@ else:
     THEME = {
         "color_scheme": "light",
         "bg": "#CAF0F8",
-        # פלטת 4 אזורי היום
         "zone_nav_bg": "#E6F8FC",
         "zone_hero_bg": "#CAF0F8",
         "zone_results_bg": "#90E0EF",
@@ -249,7 +246,6 @@ else:
         "zone_cat_filter_bg": "#CAF0F8",
         "zone_cat_results_bg": "#90E0EF",
         "nav_border_bottom": "1px solid #bce8f4",
-        # טקסט ומשטחים מותאמים לניגודיות גבוהה והפרדה ברורה
         "text": "#03045E",
         "text_body": "#0a2a4a",
         "text_muted": "#1f4e78",
@@ -269,7 +265,6 @@ else:
         "theme_btn_bg": "#ffffff",
         "theme_btn_hover": "#fff9db",
         "theme_btn_border": "#7ac8de",
-        # כפתור המדריך: בהיר יותר (#90E0EF) עם פס תחתון תלת-ממדי ברור וקו תחתון לטקסט
         "guide_btn_bg": "#90E0EF",
         "guide_btn_hover": "#74d4e8",
         "guide_btn_border": "#0096C7",
@@ -285,7 +280,6 @@ else:
         "dropzone_border": "#0077B6",
         "savings_green": "#047857",
         "hm_scale_grad": "linear-gradient(270deg, #ebf5ff 0%, #93c5fd 28%, #5eead4 55%, #fde047 80%, #f5b800 100%)",
-        # כרטיס מנצח בזהב (#F9DC5C) עם טקסט כהה חד וברור
         "winner_bg": "#F9DC5C",
         "winner_border": "#d4a619",
         "winner_text": "#03045E",
@@ -317,7 +311,6 @@ else:
         "req_bg": "#fef9e7",
         "req_text": "#8a5a00",
         "req_border": "#e0ba4c",
-        # כרטיסיות "כל התוכניות" בהירות ואווריריות יותר במצב בהיר
         "cat_top_bg": "#0077B6",
         "cat_name_color": "#e0f4fa",
         "cat_card_border": "#68c2dc",
@@ -392,6 +385,7 @@ st.markdown(
             font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             color: {THEME["text"]};
         }}
+
         /* --- יישור קו גורף: Assistant לכל טקסט באתר (טבלאות, כרטיסיות, תפריטים, div ו-b) --- */
         :where(.stApp, [data-testid="stDialog"], [data-baseweb="popover"]) :where(*:not([data-testid="stIconMaterial"])) {{
             font-family: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
@@ -401,7 +395,6 @@ st.markdown(
         h1, h2, h3,
         .hero-title, .hero-title span,
         .catalog-title,
-        .intro-head,
         .intro-acc summary, .intro-acc summary span,
         .res-head h2,
         .panel h3,
@@ -606,7 +599,7 @@ st.markdown(
             line-height: 1.25 !important;
         }}
 
-        /* --- כפתור מדריך בהיר מעל תיבת ההעלאה (כפתור לחיץ עם פס תחתון תלת-ממדי + 2 שורות מלאות) --- */
+        /* --- כפתור מדריך בהיר מתחת לתיבת ההעלאה (כפתור לחיץ עם פס תחתון תלת-ממדי + 2 שורות מלאות) --- */
         .stButton button[kind="tertiary"],
         .stButton button[data-testid="stBaseButton-tertiary"],
         .stButton button[data-testid="baseButton-tertiary"] {{
@@ -620,7 +613,7 @@ st.markdown(
             line-height: 1.48 !important;
             border-radius: 12px !important;
             padding: 0.72rem 1.2rem !important;
-            margin: 0 auto 12px auto !important;
+            margin: 2px auto 2px auto !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -750,7 +743,7 @@ st.markdown(
         .hero-box {{
             text-align: center;
             max-width: 740px;
-            margin: 0 auto 18px auto;
+            margin: 0 auto 14px auto;
         }}
         .hero-title {{
             font-size: clamp(2rem, 4.4vw, 2.75rem);
@@ -770,82 +763,6 @@ st.markdown(
             margin: 0 auto;
             max-width: 650px;
             text-align: center !important;
-        }}
-
-        /* --- כרטיסיות סיפתח אחידות (דסקטופ פתוח, מובייל אקורדיון סגור) --- */
-        .intro-grid {{
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            margin: 0 auto 20px auto;
-            direction: rtl;
-        }}
-        .intro-card {{
-            background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
-            border-top: 4px solid {THEME["accent"]};
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: {THEME["card_shadow"]};
-            text-align: right;
-            direction: rtl;
-        }}
-        .intro-head {{
-            font-size: 1.06rem;
-            color: {THEME["text"]};
-            margin-bottom: 8px;
-        }}
-        .intro-body {{
-            font-size: 0.94rem;
-            color: {THEME["text_body"]};
-            line-height: 1.58;
-            margin: 0;
-        }}
-        .intro-mobile {{
-            display: none;
-            flex-direction: column;
-            gap: 9px;
-            margin: 0 auto 14px auto;
-            direction: rtl;
-        }}
-        .intro-acc {{
-            background: {THEME["surface"]};
-            border: 1.5px solid {THEME["border"]};
-            border-right: 4px solid {THEME["accent"]};
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: {THEME["card_shadow"]};
-            text-align: right;
-            direction: rtl;
-        }}
-        .intro-acc summary {{
-            list-style: none;
-            cursor: pointer;
-            padding: 11px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 0.98rem;
-            color: {THEME["text"]};
-            user-select: none;
-        }}
-        .intro-acc summary::-webkit-details-marker {{ display: none; }}
-        .intro-acc summary::after {{
-            content: "▾";
-            font-family: 'Assistant', sans-serif !important;
-            font-size: 0.95rem;
-            color: {THEME["text_muted"]};
-            transition: transform 0.2s ease;
-            flex-shrink: 0;
-        }}
-        .intro-acc[open] summary::after {{ transform: rotate(180deg); }}
-        .intro-acc-body {{
-            padding: 0 14px 12px 14px;
-            font-size: 0.9rem;
-            color: {THEME["text_body"]};
-            line-height: 1.55;
-            margin: 0;
         }}
 
         /* --- אזור העלאת הקובץ וכפתור Upload --- */
@@ -905,7 +822,7 @@ st.markdown(
             border: 1.5px solid {THEME["border"]};
             border-radius: 12px;
             padding: 14px 18px;
-            margin-top: 14px;
+            margin-top: 12px;
             color: {THEME["text_body"]};
             font-size: 0.94rem;
             line-height: 1.58;
@@ -919,6 +836,58 @@ st.markdown(
             margin-top: 2px;
             flex-shrink: 0;
             display: inline-flex;
+        }}
+
+        /* --- אקורדיוני מידע בתחתית דף הנחיתה (מחשב + מובייל) --- */
+        .intro-list {{
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 14px auto 0 auto;
+            direction: rtl;
+        }}
+        .intro-acc {{
+            background: {THEME["surface"]};
+            border: 1.5px solid {THEME["border"]};
+            border-right: 4px solid {THEME["accent"]};
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: {THEME["card_shadow"]};
+            text-align: right;
+            direction: rtl;
+            transition: border-color 0.15s ease;
+        }}
+        .intro-acc:hover {{
+            border-color: {THEME["border_strong"]};
+        }}
+        .intro-acc summary {{
+            list-style: none;
+            cursor: pointer;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 1.04rem;
+            color: {THEME["text"]};
+            user-select: none;
+        }}
+        .intro-acc summary::-webkit-details-marker {{ display: none; }}
+        .intro-acc summary::after {{
+            content: "▾";
+            font-family: 'Assistant', sans-serif !important;
+            font-size: 1rem;
+            color: {THEME["text_muted"]};
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }}
+        .intro-acc[open] summary::after {{ transform: rotate(180deg); }}
+        .intro-acc-body {{
+            padding: 0 18px 14px 18px;
+            font-size: 0.95rem;
+            color: {THEME["text_body"]};
+            line-height: 1.6;
+            margin: 0;
         }}
 
         /* --- כותרת אזור תוצאות --- */
@@ -1406,7 +1375,6 @@ st.markdown(
 
         /* --- טאבלט --- */
         @media (max-width: 960px) {{
-            .intro-grid {{ grid-template-columns: 1fr; }}
             .catalog-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
         }}
 
@@ -1468,12 +1436,13 @@ st.markdown(
                 display: none !important;
             }}
 
-            /* כותרת + אקורדיוני סיפתח */
+            /* כותרת + אקורדיוני מידע בתחתית */
             .hero-box {{ margin: 0 auto 12px auto; }}
             .hero-title {{ font-size: 1.7rem; line-height: 1.2; margin-bottom: 8px; }}
             .hero-subtitle {{ font-size: 0.96rem; line-height: 1.5; }}
-            .intro-grid {{ display: none !important; }}
-            .intro-mobile {{ display: flex !important; }}
+            .intro-list {{ gap: 9px; margin-top: 12px; }}
+            .intro-acc summary {{ padding: 11px 14px; font-size: 0.98rem; }}
+            .intro-acc-body {{ padding: 0 14px 12px 14px; font-size: 0.9rem; line-height: 1.55; }}
 
             /* כפתור מדריך מלבני דו-שורתי במובייל — ללא שלוש נקודות */
             .stButton button[kind="tertiary"],
@@ -1481,7 +1450,7 @@ st.markdown(
             .stButton button[data-testid="baseButton-tertiary"] {{
                 font-size: 1.05rem !important;
                 line-height: 1.48 !important;
-                padding: 0.72rem 0.9rem !important;
+                padding: 0.72rem 0.7rem !important;
                 border-radius: 12px !important;
             }}
             [data-testid="stFileUploaderDropzone"] {{
@@ -2068,7 +2037,7 @@ def render_ranked_list(all_ranked):
 
 # --- מסך ראשי ---
 def render_home_page(plans, settings):
-    # אזור 2 (#CAF0F8 במצב יום): כותרת, מידע והעלאת הקובץ
+    # אזור 2 (#CAF0F8 במצב יום): כותרת, העלאת הקובץ, מדריך ואקורדיוני מידע למטה
     with st.container():
         st.markdown('<div class="zone-marker zone-hero"></div>', unsafe_allow_html=True)
         st.markdown(
@@ -2083,60 +2052,6 @@ def render_home_page(plans, settings):
                         את המסלולים הכי משתלמים עבורכם, וכמה תחסכו בכול אחד מהם.
                     </p>
                 </div>
-
-                <div class="intro-grid">
-                    <div class="intro-card">
-                        <div class="intro-head">למה בכלל לעבור ספק?</div>
-                        <p class="intro-body">
-                            החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
-                            בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
-                            הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
-                        </p>
-                    </div>
-                    <div class="intro-card">
-                        <div class="intro-head">מה צריך וכמה זמן זה לוקח?</div>
-                        <p class="intro-body">
-                            למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
-                            אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
-                            ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
-                        </p>
-                    </div>
-                    <div class="intro-card">
-                        <div class="intro-head">שוכרים? גם אתם יכולים לעבור</div>
-                        <p class="intro-body">
-                            אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
-                            יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
-                            את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="intro-mobile">
-                    <details class="intro-acc">
-                        <summary><span>למה בכלל לעבור ספק?</span></summary>
-                        <p class="intro-acc-body">
-                            החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
-                            בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
-                            הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
-                        </p>
-                    </details>
-                    <details class="intro-acc">
-                        <summary><span>מה צריך וכמה זמן זה לוקח?</span></summary>
-                        <p class="intro-acc-body">
-                            למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
-                            אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
-                            ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
-                        </p>
-                    </details>
-                    <details class="intro-acc">
-                        <summary><span>שוכרים? גם אתם יכולים לעבור</span></summary>
-                        <p class="intro-acc-body">
-                            אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
-                            יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
-                            את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
-                        </p>
-                    </details>
-                </div>
                 """
             ),
             unsafe_allow_html=True,
@@ -2144,6 +2059,11 @@ def render_home_page(plans, settings):
 
         _, center_col, _ = st.columns([0.9, 5.8, 0.9])
         with center_col:
+            uploaded_file = st.file_uploader(
+                "העלו כאן את קובץ הצריכה מחברת החשמל",
+                type=["csv", "xlsx", "xls"],
+            )
+
             if st.button(
                 "לא בטוחים איך מוציאים את הקובץ מחברת החשמל? למדריך לחצו כאן ←",
                 type="tertiary",
@@ -2151,11 +2071,6 @@ def render_home_page(plans, settings):
             ):
                 st.session_state.guide_step = 0
                 show_iec_guide()
-
-            uploaded_file = st.file_uploader(
-                "העלו כאן את קובץ הצריכה מחברת החשמל",
-                type=["csv", "xlsx", "xls"],
-            )
 
             st.markdown(
                 clean_html(
@@ -2168,6 +2083,33 @@ def render_home_page(plans, settings):
                             (שם, כתובת ומספר חוזה) לפני ההעלאה — הקוד בנוי להתעלם מהן אוטומטית,
                             וכמובן אינו שומר את הקובץ או שום פרט אישי שלכם.
                         </div>
+                    </div>
+
+                    <div class="intro-list">
+                        <details class="intro-acc">
+                            <summary><span>למה בכלל לעבור ספק?</span></summary>
+                            <p class="intro-acc-body">
+                                החשמל, התשתית והטיפול בתקלות (מוקד 103) נשארים בדיוק אותו דבר אצל חברת החשמל —
+                                בלי טכנאי ובלי רגע של ניתוק. השינוי היחיד הוא הגוף ששולח את החשבון ומעניק לכם
+                                הנחה קבועה או מוגדלת בשעות שמתאימות לכם.
+                            </p>
+                        </details>
+                        <details class="intro-acc">
+                            <summary><span>מה צריך וכמה זמן זה לוקח?</span></summary>
+                            <p class="intro-acc-body">
+                                למסלולי שעות (ולהפקת קובץ הצריכה למחשבון) נדרש <b>מונה חכם</b> (למסלולי הנחה קבועה
+                                אפשר לעבור גם עם מונה בסיסי). ההרשמה מול הספק לוקחת דקות אונליין, והמעבר נכנס לתוקף
+                                ב-1 לחודש העוקב (או בחודש שאחריו אם הבקשה הוגשה בסוף החודש).
+                            </p>
+                        </details>
+                        <details class="intro-acc">
+                            <summary><span>שוכרים? גם אתם יכולים לעבור</span></summary>
+                            <p class="intro-acc-body">
+                                אין צורך להיות בעלי הדירה ואין צורך באישור מבעל הבית. התנאי היחיד הוא שחשבון החשמל
+                                יהיה רשום על שמכם בחברת החשמל (החלפת משלמים). כשתעזבו את הדירה, פשוט מעדכנים
+                                את הספק והמונה חוזר אוטומטית — רק ודאו שהמסלול ללא התחייבות.
+                            </p>
+                        </details>
                     </div>
                     """
                 ),
