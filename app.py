@@ -2,6 +2,7 @@ import html
 import math
 import os
 import streamlit as st
+import streamlit.components.v1 as components
 from main import get_plans, get_settings, make_data, get_top_plans
 
 # --- הגדרות בסיס ---
@@ -356,11 +357,13 @@ st.markdown(
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Suez+One&display=swap');
 
-        /* --- הסתרת עוגני האזורים ותגיות הסטייל מזרימת ה-Flexbox --- */
+        /* --- הסתרת עוגני האזורים, תגיות הסטייל ורכיב הגלילה מזרימת ה-Flexbox --- */
         [data-testid="stElementContainer"]:has(.zone-marker),
         .element-container:has(.zone-marker),
         [data-testid="stElementContainer"]:has(style),
-        .element-container:has(style) {{
+        .element-container:has(style),
+        [data-testid="stElementContainer"]:has(iframe[height="0"]),
+        .element-container:has(iframe[height="0"]) {{
             position: absolute !important;
             width: 0 !important;
             height: 0 !important;
@@ -2136,6 +2139,7 @@ def render_home_page(plans, settings):
             st.session_state.all_ranked = all_ranked
             st.session_state.last_file_key = file_key
             st.session_state.show_all_results = False
+            st.session_state.scroll_to_results = True
 
     if "all_ranked" in st.session_state and "profile" in st.session_state:
         all_ranked = st.session_state.all_ranked
@@ -2203,6 +2207,34 @@ def render_home_page(plans, settings):
 
             if st.session_state.show_all_results:
                 render_ranked_list(all_ranked)
+
+        if st.session_state.get("scroll_to_results"):
+            st.session_state.scroll_to_results = False
+            components.html(
+                """
+                <script>
+                    (function() {
+                        let attempts = 0;
+                        function tryScroll() {
+                            attempts++;
+                            const doc = window.parent.document;
+                            const marker = doc.querySelector('.zone-results');
+                            const target = marker
+                                ? (marker.closest('[data-testid="stVerticalBlock"]') || marker)
+                                : doc.querySelector('.res-head');
+                            if (target) {
+                                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            } else if (attempts < 15) {
+                                setTimeout(tryScroll, 100);
+                            }
+                        }
+                        setTimeout(tryScroll, 150);
+                    })();
+                </script>
+                """,
+                height=0,
+                width=0,
+            )
 
 
 # --- טבלת הקטלוג (לתצוגת שורות) ---
